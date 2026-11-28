@@ -4,15 +4,16 @@ Open items, roughly in priority order. Done items move to `CHANGELOG.md`.
 Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/deploy ·
 **[privacy]** data protection · **[tocco]** needed before use at tocco
 
-## Current state (27 Nov 2026, evening)
+## Current state (28 Nov 2026)
 
-- **0.7.50 pushed (27 Nov)** – panel «Bilder»: Shift+click / Shift+Space chooses a range, a click keeps the scroll
-  position (only the selection is redrawn, thumbnails cached). Release builds automatically; Andrea tested it locally.
+- **0.7.50 released (27 Nov)** – panel «Bilder»: Shift+click / Shift+Space chooses a range, a click keeps the scroll
+  position (only the selection is redrawn, thumbnails cached).
+- **CI (28 Nov):** release runs are queued (`concurrency: release`) – two quick pushes had started two release runs for
+  0.7.50, the second failed at the tag (harmless, release was fine).
 - **0.7.49** (snapshot items planned 25 Nov, see CHANGELOG) and the device switch (0.7.47, tested in a real call) are done.
 - **Next step:** Andrea tests the snapshots in a real Teams call (`docs/TESTING.md`, «Snapshots in a real Teams
   call»), especially whether «Wechseln» to the Teams call window gives real pictures (PrintWindow on the GPU-drawn
-  new Teams may be black – then the hint must be dropped or limited). Check that the release and Mac build of
-  0.7.50 exist. Still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
+  new Teams may be black – then the hint must be dropped or limited).  Still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
 - **Code signing:** SignPath Foundation declined (27 Nov, too little public visibility); Apple on hold (CHF 109).
   See the «Code signing» item below.
 - **Open questions for Andrea:** code signing – reapply later, paid SignPath or something else?
