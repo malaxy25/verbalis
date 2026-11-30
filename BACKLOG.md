@@ -149,6 +149,8 @@ code requirement (same certificate), checked in the release build with the real 
 - [ ] **Recognize speakers across calls** – voice fingerprints. Biometric data under the Swiss revDSG: opt-in only, consent of the people concerned, deletable. **[privacy]** **[tocco]**
 - [ ] **Convert models from the UI** instead of the terminal. **[ux]**
 - [ ] **Export** to Word/PDF (copy as Markdown exists). **[ux]**
+- [ ] **Follow-along playback** – while audio plays, highlight the current word (word timestamps exist) and scroll the
+  transcript along; click a word to jump there. Seen in TranscriboZH (machinelearningZH/audio-transcription, 30 Nov 2026). **[ux]**
 - [ ] **Import/export the correction list**, e.g. to share company terms within a team. **[tocco]**
 - [ ] **i18n** – UI in English as an option. **[ux]**
 - [ ] **GPU support.** **Measured 23 Oct 2026 (speed test, 120 s, gcoli turbo):** Mac M1: CPU 13.3 s (0.11×),
