@@ -16,6 +16,13 @@ Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/
   new Teams may be black – then the hint must be dropped or limited).  Still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
 - **Code signing:** SignPath Foundation declined (27 Nov, too little public visibility); Apple on hold (CHF 109).
   See the «Code signing» item below.
+- **Import a file (2 Dec 2026, CLI done, not released):** `verbalis import <file>` (importer.py) – Teams recording
+  → «others» track + snapshots (prepared), meta `imported`. Used for the two Fibu trainings (Sep/Oct 2026, 105 and
+  114 min: 75 s each, 120/311 pictures). **Next – UI** (proposal, not yet agreed): button «Datei importieren …»
+  below the record button and dropping a file onto the window; the recording appears in the list with progress, then
+  «Bereit zum Transkribieren»; hide «Personen am Mikrofon» for imported recordings (today the field shows, harmless);
+  consent dialog as for a recording. Service method in a thread, file dialog via pywebview. Rarely needed – only
+  build with the next release that has other changes.
 - **Open questions for Andrea:** code signing – reapply later, paid SignPath or something else?
 - **Prerequisites / start check:** restart Verbalis after a pull (start menu runs the repo `.venv`).
 - **Decided:** no video recording; Markdown + picture folder; one search field (Andrea 24 Nov); «Nur Mikrofon»
@@ -75,7 +82,14 @@ tried and dropped (not better). Idea for later: «klingt ähnlich wie …» hint
    48 min) – the reference uses whole segments, so the measurement cannot see this; if it happens more
    often, split paragraphs at speaker changes (word timestamps exist).
 
-## Later – AI meeting notes (planned 20 Oct 2026, on hold – Andrea: «lassen wir es mal sein»)
+## Later – AI meeting notes (planned 20 Oct 2026, on hold; local test wanted 2 Dec 2026)
+
+- **Step 0 – hand test, no code (Andrea 2 Dec 2026, about half a day):** LM Studio or Ollama (both on llama.cpp)
+  on the PC, a current 8B model (Qwen 3 8B or newer – check first what is current), context ≥ 16k. Same prompt,
+  transcript, mail and template as for Claude Code on 2–3 meetings that already have a Claude note; Claude Code
+  is the benchmark, but give the local model exactly the same inputs (no vault context). Claude prepares the prompt
+  file and a rating sheet (decisions right, tasks with owner, nothing invented, private things left out, share
+  rewritten, time and RAM). Bar as below: more than about a third rewritten → don't build. Only then step 1.
 
 Today Andrea writes the notes with Claude Code: transcript + e-mails after the meeting + template + project
 context from his vault, result into the vault. Expectation for a local model: a good first draft to edit,

@@ -147,6 +147,33 @@ def _transcribe_folder(folder: Path, transcriber, names: dict[str, str], until_s
     return transcribe(folder, transcriber, names, until_s, progress)
 
 
+def cmd_import(args) -> int:
+    from .importer import import_media
+    from .settings import Settings
+
+    if not _ask_consent(args.consent):
+        print("Keine Einwilligung – Import abgebrochen.")
+        return 1
+    consent_time = datetime.now().astimezone().isoformat(timespec="seconds")
+    settings = Settings.load()
+    base = Path(args.output_dir) if args.output_dir else settings.recordings
+    for source in args.files:
+        print(f"Importiere {Path(source).name} …")
+
+        def progress(fraction: float) -> None:
+            sys.stdout.write(f"\r  {fraction:5.0%}")
+            sys.stdout.flush()
+
+        try:
+            folder = import_media(Path(source), base, consent_time, pictures=not args.no_pictures, progress=progress,
+                                   min_shown_s=settings.min_shown_s)
+        except Exception as e:   # one bad file shouldn't stop the others
+            print(f"\n  Fehler: {e}")
+            continue
+        print(f"\n  Ordner: {folder} – in Verbalis «Transkribieren» wählen")
+    return 0
+
+
 def cmd_audio_test(args) -> int:
     """Open the microphone and the others' audio one after the other and report what arrives.
 
@@ -573,6 +600,13 @@ def main(argv: list[str] | None = None) -> int:
         q.add_argument("--keywords", help="Namen/Fachbegriffe, z.B. \"tocco, Höngg\"")
         q.add_argument("--until", type=float, help="Nur die ersten N Sekunden transkribieren")
         q.add_argument("--beam", type=int, default=5, help="Suchbreite: 5 = genau (Standard), 1 = schneller")
+
+    p = sub.add_parser("import", help="Audio- oder Videodatei (z.B. Teams-Aufzeichnung) als Aufnahme übernehmen")
+    p.add_argument("files", nargs="+", help="Dateien (mp4, m4a, mp3, wav …)")
+    p.add_argument("--output-dir", help="Zielordner (Standard: Aufnahmeordner aus den Einstellungen)")
+    p.add_argument("--no-pictures", action="store_true", help="Keine Bilder aus dem Video")
+    p.add_argument("--consent", action="store_true", help="Einwilligung bereits eingeholt (keine Rückfrage)")
+    p.set_defaults(func=cmd_import)
 
     p = sub.add_parser("transcribe", help="Aufnahme transkribieren")
     transcription_options(p)

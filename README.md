@@ -25,6 +25,11 @@ documentation English.
   transcripts.
 - **Audio retention:** compressed to 16 kHz FLAC after recording (one hour ≈
   100 MB), deleted after N days and/or above a size limit. Transcripts stay.
+- **Screen snapshots (beta):** while recording, Verbalis keeps a picture of a monitor or a window
+  (e.g. the Teams meeting) whenever the shared content changes – a new slide, another page. The pictures
+  are linked in `transcript.md` at the right time, so an AI writing the minutes knows what was shown.
+- **Search** across all recordings: titles, people, notes and the transcript text.
+- **Switch devices during a recording** (beta): microphone, system audio and the screen for snapshots.
 - **Consent** is confirmed before every recording and stored with it.
 
 ## Architecture
@@ -37,6 +42,9 @@ Pipeline: audio files, metadata           pipeline.py
  ├─ audio/          two-track recording (microphone + loopback)
  ├─ transcription/  exchangeable backends (faster-whisper), model management
  ├─ transcript.py   merge tracks, Markdown/JSON
+ ├─ diarization.py  telling the other speakers apart
+ ├─ screens.py      screen snapshots, cut to the shared content afterwards
+ ├─ search.py       search across recordings
  ├─ corrections.py  correction list
  └─ evaluation.py   word error rate for model comparisons
 ```
@@ -132,6 +140,14 @@ the repo, so updates take effect immediately. Errors are logged to
 - **Settings:** your name, label for the others, model, speed (accurate/fast),
   keywords, correction list (add entries by hand, click a word to add another
   variant), audio retention and recordings folder.
+- **Screen snapshots (beta):** in the recording view choose «Bildschirm-Schnappschüsse»: none, a whole monitor or one
+  window (windows only on Windows). If a Teams call is open while the whole screen is captured, Verbalis
+  suggests «Bilder nur vom Meeting-Fenster?» – never switched automatically (when you share yourself,
+  the whole screen is right). «Bilder pausieren» stops the pictures while the audio goes on; with
+  «Schnappschüsse erst nach Klick starten» they begin only on request. After the recording the pictures are cut to the
+  shared content and only those shown long enough (default 5 s, no repeats) go into the transcript.
+  The panel «Bilder» above the transcript shows all of them: take a picture in or out (Shift+click for a
+  range), show the original, delete; `transcript.md` follows.
 - **Speakers:** on the Teams track Verbalis tells the other participants apart
   («Gegenüber 1», «Gegenüber 2», …). Above the transcript, listen to a short sample of
   each, give names, merge two that are the same person; click a name in the text to move
@@ -159,6 +175,8 @@ variable):
 | `stats.json` | speed per model, for the remaining-time estimate |
 | `models/` | converted models |
 | `recordings/YYYY-MM-DD_HHMMSS/` | `me.flac`, `others.flac`, `meta.json`, `transcript.md/.json` |
+| `…/screens/` | screen snapshots `HH-MM-SS.png` (recording time), thumbnails in `.thumbs/` |
+| `…/screens_crop/` | pictures cut to the shared content that `transcript.md` links; choices by hand in `index.json` |
 | `verbalis.log` | log file, rotates at 1 MB (one backup `verbalis.log.1`) |
 
 During a recording audio is written as WAV (crash-safe) and compressed afterwards.
@@ -180,6 +198,11 @@ verbalis transcribe ~/.verbalis/recordings/2026-10-07_143000 --name Andrea
 verbalis transcribe … --model large-v3 --keywords "tocco, Höngg" --beam 1
 verbalis speakers-test <folder> --thresholds 0.6 0.7 0.8   # speakers per threshold, numbers only
 ```
+
+`verbalis import <file> …` turns an audio or video file (e.g. a Teams meeting recording, mp4/m4a/mp3/wav) into
+a recording: the sound becomes the «others» track (speakers told apart as usual), a video gives screen
+snapshots like a live recording (one frame per second through the same change detection). Title and start
+come from the Teams file name. Then choose «Transkribieren» in the app. About 1 minute per hour of video.
 
 `--beam 1` is about twice as fast but slightly less accurate.
 
@@ -280,9 +303,12 @@ To compare an old and a new Flix: the old conversion stays available as
   folder synchronised by OneDrive, Dropbox, iCloud & co., because recordings would then be
   copied to the cloud.
 - **Retention:** audio is compressed after transcription and deleted after the configured
-  number of days or when the size limit is exceeded; transcripts stay until deleted by hand.
+  number of days or when the size limit is exceeded; transcripts and screen snapshots stay until
+  deleted by hand (single pictures in the panel «Bilder», or the whole recording).
   Recordings without a transcript are never deleted automatically. Deleting a recording
   removes its folder completely.
+- **Screen snapshots** are off by default and only taken during a recording, of the monitor or window
+  the user chose; they can show other people's shared content – include them when asking for consent.
 - **Consent:** before every recording the user confirms that all participants agreed
   (Swiss criminal law, StGB Art. 179ter). `meta.json` stores time, wording and version of
   that confirmation – written at the start, so it survives a crash. Verbalis can't verify

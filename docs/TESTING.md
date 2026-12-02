@@ -87,7 +87,7 @@ During development every UI change was clicked through this way with Playwright.
 ## Catalogue
 
 <!-- catalog:start -->
-427 tests in 40 files.
+433 tests in 41 files.
 
 ### `test_acceleration.py` (10)
 
@@ -305,6 +305,17 @@ Processor, memory and graphics card in the diagnosis – with fake system comman
 - **Failing commands give unknown instead of an error**
 - **Windows reads processor memory and graphics**
 - **Linux graphics card from lspci** – Ubuntu showed «Grafikkarte: unbekannt» on a ThinkPad with an Nvidia T500.
+
+### `test_importer.py` (6)
+
+Importing an audio or video file (e.g. a Teams meeting recording) as a recording.
+
+- **Teams file name gives title and start**
+- **Other file name is the title**
+- **Video becomes a recording with others track and pictures**
+- **Audio only and no pictures**
+- **Importing twice gives a second folder**
+- **File without sound is refused**
 
 ### `test_linux.py` (6)
 

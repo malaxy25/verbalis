@@ -52,8 +52,10 @@ def has_audio(folder: Path) -> bool:
 
 
 def missing_tracks(folder: Path) -> list[str]:
-    """Tracks that should be there but aren't – «nur Mikrofon» recordings have no «others» on purpose."""
-    expected = ["me"] if read_meta(folder).get("only_microphone") else list(TRACKS)
+    """Tracks that should be there but aren't – «nur Mikrofon» recordings have no «others» on purpose,
+    an imported file (importer.py) has no «me»."""
+    meta = read_meta(folder)
+    expected = ["me"] if meta.get("only_microphone") else ["others"] if meta.get("imported") else list(TRACKS)
     return [t for t in expected if audio_file(folder, t) is None]
 
 
