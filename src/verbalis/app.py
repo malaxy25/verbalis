@@ -23,6 +23,7 @@ UI = Path(__file__).parent / "ui" / "index.html"
 PROJECT_URL = "https://github.com/malaxy25/verbalis/releases"
 # pywebview only accepts letters, digits and spaces before the brackets (no hyphen)
 ZIP_FILTER = "ZIP Archiv (*.zip)"
+MEDIA_FILTER = "Audio und Video (*.mp4;*.m4a;*.mp3;*.wav;*.mov;*.mkv;*.webm;*.ogg;*.flac;*.aac)"
 ICON = Path(__file__).parent / "ui" / "verbalis.ico"
 log = logging.getLogger("verbalis")
 _MUTEX = None  # holds the lock against opening the app twice (Windows mutex, Linux lock file)
@@ -342,6 +343,27 @@ class Api:
 
     def logs(self, errors_only=False):
         return self._call(logs.read_entries, bool(errors_only))
+
+    def import_file(self, consent):
+        """Choose an audio or video file (open dialog) and import it. None = cancelled."""
+        return self._call(self._import_file, bool(consent))
+
+    def _import_file(self, consent: bool) -> str | None:
+        import webview
+
+        if not consent:   # before the dialog, so nobody chooses a file in vain
+            raise RuntimeError("Bitte zuerst bestätigen, dass alle Teilnehmenden der Aufnahme zugestimmt haben.")
+        if self._window is None:
+            return None
+        downloads = Path.home() / "Downloads"
+        result = self._window.create_file_dialog(
+            webview.FileDialog.OPEN, directory=str(downloads if downloads.exists() else Path.home()),
+            file_types=(MEDIA_FILTER, "Alle Dateien (*.*)"))
+        if not result:
+            return None
+        path = result if isinstance(result, str) else result[0]
+        self._s.import_file(path, True)
+        return Path(path).name
 
     def export_logs(self):
         return self._call(self._export_logs)

@@ -29,7 +29,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable
 
-from . import __version__, awake, feedback, hardware, pipeline, screens, search, updates
+from . import __version__, awake, feedback, hardware, importer, pipeline, screens, search, updates
 from .corrections import CorrectionList, suggestions
 from .settings import Settings
 from .spelling import Speller
@@ -122,6 +122,8 @@ class Service:
         self._list_devices = list_devices or self._default_list
         self._monitor_factory = monitor_factory or self._default_monitor
         self._screen_factory = screen_factory or screens.ScreenCapture   # (folder, target, position)
+        self._import: dict | None = None      # a file being imported: {"name", "progress"} (importer.py)
+        self._imported: str | None = None     # id of the last finished import – the app selects it once
         self._call_windows = screens.call_windows   # windows of running calls (hint «nur vom Meeting-Fenster?»)
         self._screens_lock = threading.Lock()       # preparing / choosing the pictures of a recording
         self._monitor = None             # level meters before a recording
@@ -869,6 +871,8 @@ class Service:
         with self._lock:
             if self._rec is not None:
                 raise RuntimeError("Es läuft bereits eine Aufnahme.")
+            if self._import is not None:
+                raise RuntimeError("Es wird gerade eine Datei importiert – bitte warten, bis sie fertig ist.")
             if not consent:
                 raise RuntimeError("Bitte zuerst bestätigen, dass alle Teilnehmenden der Aufnahme zugestimmt haben.")
 
@@ -2444,8 +2448,47 @@ class Service:
                     "notes": meta.get("notes") or "",
                     "speaker_marks": meta.get("speaker_marks") or [],
                     "only_microphone": bool(meta.get("only_microphone")),
+                    "imported": bool(meta.get("imported")),
                 })
         return result
+
+    # ------------------------------------------------------------ importing a file
+
+    def import_file(self, path: str, consent: bool = False) -> None:
+        """Import an audio or video file (e.g. a Teams meeting recording) as a recording, in the background.
+        The state shows the progress («importing»); the new recording's id comes as «imported»."""
+        source = Path(path)
+        if not consent:
+            raise RuntimeError("Bitte zuerst bestätigen, dass alle Teilnehmenden der Aufnahme zugestimmt haben.")
+        if not source.is_file():
+            raise RuntimeError(f"Die Datei «{source.name}» gibt es nicht.")
+        with self._lock:
+            if self._rec is not None:
+                raise RuntimeError("Während einer Aufnahme lässt sich nichts importieren.")
+            if self._import is not None:
+                raise RuntimeError("Es wird schon eine Datei importiert.")
+            self._import = {"name": source.name, "progress": 0.0}
+        consent_time = datetime.now().astimezone().isoformat(timespec="seconds")
+
+        def progress(fraction: float) -> None:
+            with self._lock:
+                if self._import is not None:
+                    self._import["progress"] = round(fraction, 3)
+
+        def run() -> None:
+            try:
+                folder = importer.import_media(source, self._s.recordings, consent_time, progress=progress,
+                                               min_shown_s=self._s.min_shown_s)
+                with self._lock:
+                    self._imported = folder.name
+            except Exception as e:
+                log.exception("Importing a file failed")
+                self._notice = f"«{source.name}» liess sich nicht importieren: {e}"
+            finally:
+                with self._lock:
+                    self._import = None
+
+        threading.Thread(target=run, daemon=True, name="import").start()
 
     # ------------------------------------------------------------ details and planned recordings
 
@@ -2717,6 +2760,8 @@ class Service:
                                   and not self._model_updates_dismissed else []),
                 "model_download": dict(self._model_download) if self._model_download else None,
                 "call": call,
+                "importing": dict(self._import) if self._import else None,
+                "imported": self._imported,
                 "update_progress": self._update_progress}
 
     # ------------------------------------------------------------ keep awake

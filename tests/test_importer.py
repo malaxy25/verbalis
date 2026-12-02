@@ -113,3 +113,52 @@ def test_file_without_sound_is_refused(tmp_path):
     with pytest.raises(RuntimeError, match="keinen Ton"):
         importer.import_media(src, tmp_path / "r", "2026-12-02T10:00:00+01:00")
     assert not any((tmp_path / "r").iterdir())
+
+
+# ------------------------------------------------------------------ in the app (Service)
+
+def test_app_import_needs_consent(tmp_path):
+    from test_service import make_service
+
+    src = tmp_path / "ton.m4a"
+    _make_video(src, seconds=2, video=False)
+    with pytest.raises(RuntimeError, match="zugestimmt"):
+        make_service().import_file(str(src), consent=False)
+
+
+def test_app_import_runs_in_background_and_names_the_new_recording(tmp_path):
+    from test_service import make_service, wait_until
+
+    src = tmp_path / "Schulung-20261019_130314-Besprechungsaufzeichnung.mp4"
+    _make_video(src, seconds=6, change_at=3)
+    svc = make_service()
+    svc.import_file(str(src), consent=True)
+    assert wait_until(lambda: svc.state()["imported"] == "2026-10-19_130314", timeout=30)
+    assert svc.state()["importing"] is None
+    entry = next(r for r in svc.recordings() if r["id"] == "2026-10-19_130314")
+    assert entry["imported"] and entry["audio"] and entry["title"] == "Schulung"
+
+
+def test_app_no_second_import_or_recording_while_importing(tmp_path):
+    from test_service import make_service
+
+    src = tmp_path / "ton.m4a"
+    _make_video(src, seconds=2, video=False)
+    svc = make_service()
+    svc._import = {"name": "anderes.mp4", "progress": 0.5}     # one is running
+    with pytest.raises(RuntimeError, match="schon"):
+        svc.import_file(str(src), consent=True)
+    with pytest.raises(RuntimeError, match="importiert"):
+        svc.start_recording(consent=True)
+
+
+def test_app_failed_import_is_a_notice_and_leaves_nothing(tmp_path):
+    from test_service import make_service, wait_until
+
+    src = tmp_path / "kaputt.mp4"
+    src.write_bytes(b"not a video")
+    svc = make_service()
+    svc.import_file(str(src), consent=True)
+    assert wait_until(lambda: svc.state()["importing"] is None and svc.state()["notice"], timeout=10)
+    assert "kaputt.mp4" in svc.state()["notice"]
+    assert not [p for p in svc._s.recordings.iterdir()] if svc._s.recordings.exists() else True

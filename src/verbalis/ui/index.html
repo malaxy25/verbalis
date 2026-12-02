@@ -419,6 +419,8 @@
   .screen-status { flex-basis: 100%; color: var(--muted); font-size: 13px; }
   .screen-status.problem { color: var(--amber); }
   .screen-status[hidden] { display: none; }
+  .import-status { flex-basis: 100%; color: var(--muted); font-size: 13px; }
+  .import-status[hidden], .link-button[hidden] { display: none; }
   .screen-status .link-button, .meeting-hint .link-button { padding: 0 4px; margin-left: 6px; }
   .meeting-hint { flex-basis: 100%; color: var(--limmat); font-size: 13px; }
   .meeting-hint[hidden] { display: none; }
@@ -818,6 +820,9 @@
         <select id="sel-screen"></select>
       </label>
       <button type="button" class="link-button" id="btn-reload-devices">Geräte neu laden</button>
+      <button type="button" class="link-button" id="btn-import"
+        title="Audio- oder Videodatei (z.B. eine Teams-Aufzeichnung) als Aufnahme übernehmen – ein Video gibt auch Bilder">Datei importieren …</button>
+      <small class="import-status" id="import-status" role="status" hidden></small>
       <small class="device-hint" id="device-hint" hidden></small>
       <small class="screen-status" id="screen-status" role="status" hidden></small>
       <small class="meeting-hint" id="meeting-hint" hidden></small>
@@ -1705,12 +1710,12 @@ function peopleFields(a) {
   const me = input("me", "Personen am Mikrofon");
   const others = input("others", "Personen im Systemton");
   const box = element("div", { class: "people-fields" },
-    element("label", {}, element("span", {}, "Personen am Mikrofon"), me,
+    a.imported ? null : element("label", {}, element("span", {}, "Personen am Mikrofon"), me,   // a file has no microphone track
       element("small", {}, "z.B. 2 bei einer Besprechung vor Ort")),
     element("label", {}, element("span", {}, "Personen im Systemton"), others,
       element("small", {}, "die anderen im Teams-Call – 0 = weglassen, z.B. vor Ort aus Versehen mit aufgenommen")),
   );
-  return { box, values: () => ({ me: me.value.trim(), others: others.value.trim() }) };
+  return { box, values: () => ({ me: a.imported ? "" : me.value.trim(), others: others.value.trim() }) };
 }
 
 function folderButton(id) {
@@ -3016,13 +3021,48 @@ async function poll() {
     $("notice").hidden = !z.notice;
     if (z.notice) $("notice-text").textContent = z.notice;
     showProgress(z);
+    const imported = showImport(z);
     renderContent();
-    if (++counter % 4 === 0 || z.job) await loadList();
+    if (++counter % 4 === 0 || z.job || z.importing || imported) await loadList();
   } catch (_) {
     /* missed one poll – the next one follows shortly */
   } finally {
     state.busy = false;
   }
+}
+
+/* ---------- Importing a file (e.g. a Teams meeting recording) ---------- */
+
+async function importFile() {
+  if (!$("chk-consent").checked) {
+    showMessage("Bitte zuerst bestätigen, dass alle Teilnehmenden der Aufnahme zugestimmt haben – das gilt auch für eine Datei.");
+    return;
+  }
+  try {
+    const name = await call("import_file", true);
+    if (!name) return;                                   // dialog cancelled
+    $("chk-consent").checked = false;                    // consent applies to one recording only
+    $("chk-consent").dispatchEvent(new Event("change"));
+    showImport({ importing: { name, progress: 0 } });
+  } catch (e) { showMessage(e.message); }
+}
+
+/** Progress below the button; true once when an import has finished – its recording is then selected. */
+function showImport(z) {
+  const status = $("import-status");
+  $("btn-import").hidden = state.running;
+  $("btn-import").disabled = !!z.importing;
+  status.hidden = !z.importing;
+  if (z.importing) {
+    status.textContent = `Importiere «${z.importing.name}» … ${Math.round(z.importing.progress * 100)} %`;
+  }
+  if (!("imported" in z) || z.imported === state.importedSeen) return false;
+  const first = state.importedSeen === undefined;          // after a reload: don't jump to an old import
+  state.importedSeen = z.imported;
+  if (first || !z.imported) return false;
+  state.selected = z.imported;
+  state.listSignature = "";
+  return true;
 }
 
 /* ---------- Devices & settings ---------- */
@@ -4885,6 +4925,7 @@ async function init() {
     window.addEventListener(type, () => { lastActivity = Date.now(); }, { passive: true });
   }
   $("btn-reload-devices").addEventListener("click", reloadDevices);
+  $("btn-import").addEventListener("click", importFile);
   window.addEventListener("focus", refreshDevicesOnFocus);
   $("sel-screen").addEventListener("change", () => { state.screenNoneByHand = $("sel-screen").value === ""; });
   for (const sel of Object.keys(SWITCH)) $(sel).addEventListener("change", switchDuringRecording);

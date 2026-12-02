@@ -87,7 +87,7 @@ During development every UI change was clicked through this way with Playwright.
 ## Catalogue
 
 <!-- catalog:start -->
-433 tests in 41 files.
+437 tests in 41 files.
 
 ### `test_acceleration.py` (10)
 
@@ -306,7 +306,7 @@ Processor, memory and graphics card in the diagnosis – with fake system comman
 - **Windows reads processor memory and graphics**
 - **Linux graphics card from lspci** – Ubuntu showed «Grafikkarte: unbekannt» on a ThinkPad with an Nvidia T500.
 
-### `test_importer.py` (6)
+### `test_importer.py` (10)
 
 Importing an audio or video file (e.g. a Teams meeting recording) as a recording.
 
@@ -316,6 +316,10 @@ Importing an audio or video file (e.g. a Teams meeting recording) as a recording
 - **Audio only and no pictures**
 - **Importing twice gives a second folder**
 - **File without sound is refused**
+- **App import needs consent**
+- **App import runs in background and names the new recording**
+- **App no second import or recording while importing**
+- **App failed import is a notice and leaves nothing**
 
 ### `test_linux.py` (6)
 

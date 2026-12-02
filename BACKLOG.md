@@ -18,11 +18,10 @@ Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/
   See the «Code signing» item below.
 - **Import a file (2 Dec 2026, CLI done, not released):** `verbalis import <file>` (importer.py) – Teams recording
   → «others» track + snapshots (prepared), meta `imported`. Used for the two Fibu trainings (Sep/Oct 2026, 105 and
-  114 min: 75 s each, 120/311 pictures). **Next – UI** (proposal, not yet agreed): button «Datei importieren …»
-  below the record button and dropping a file onto the window; the recording appears in the list with progress, then
-  «Bereit zum Transkribieren»; hide «Personen am Mikrofon» for imported recordings (today the field shows, harmless);
-  consent dialog as for a recording. Service method in a thread, file dialog via pywebview. Rarely needed – only
-  build with the next release that has other changes.
+  114 min: 75 s each, 120/311 pictures). **UI (2 Dec, committed locally, not pushed):** link «Datei importieren …»
+  next to «Geräte neu laden» (needs the consent checkbox), open dialog, progress below it, the new recording is selected;
+  «Personen am Mikrofon» hidden for imports. Still open: test in the real app (dialog, progress), CHANGELOG entry
+  with the next release; maybe drag & drop onto the window.
 - **Open questions for Andrea:** code signing – reapply later, paid SignPath or something else?
 - **Prerequisites / start check:** restart Verbalis after a pull (start menu runs the repo `.venv`).
 - **Decided:** no video recording; Markdown + picture folder; one search field (Andrea 24 Nov); «Nur Mikrofon»
