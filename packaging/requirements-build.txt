@@ -4,7 +4,7 @@
 #   uv pip compile pyproject.toml --extra build --universal --python-version 3.12 --no-header --annotation-style line -o packaging/requirements-build.txt
 altgraph==0.17.5          # via macholib, pyinstaller
 anyio==4.15.1             # via httpx
-av==19.0.1                # via faster-whisper
+av==19.0.2                # via faster-whisper
 bottle==0.13.4            # via pywebview
 certifi==2026.7.22        # via httpcore, httpx, verbalis (pyproject.toml)
 cffi==2.1.1               # via clr-loader, soundcard, soundfile
