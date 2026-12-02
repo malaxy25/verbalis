@@ -131,7 +131,8 @@ def _convert(source: Path, work: Path, title: str, start: datetime, consent_time
         "system": f"{platform.system()} {platform.release()}",
         "consent": consent_record(consent_time),
         "devices": {TRACK: f"Datei: {source.name}"},
-        "imported": {"file": source.name, "pictures": kept if video else None},
+        "imported": {"file": source.name, "pictures": kept if video else None,
+                     "at": datetime.now().astimezone().isoformat(timespec="seconds")},
         "tracks": {TRACK: {"file": f"{TRACK}.flac", "device": f"Datei: {source.name}",
                            "length_s": round(duration, 1), "padded_silence_s": 0}},
     }

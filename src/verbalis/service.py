@@ -1641,7 +1641,7 @@ class Service:
             if self._pause_reason() is None:
                 self._compress_safely(folder)  # e.g. leftovers from the CLI or after a crash
             if (folder / "transcript.json").exists() and pipeline.audio_bytes(folder)                     and not pipeline.read_meta(folder).get("keep_audio"):
-                start = pipeline.recording_start(folder) or datetime.fromtimestamp(folder.stat().st_mtime).astimezone()
+                start = pipeline.retention_start(folder) or datetime.fromtimestamp(folder.stat().st_mtime).astimezone()
                 candidates.append((start, folder))
         candidates.sort(key=lambda c: c[0])  # oldest first
 
@@ -1698,7 +1698,7 @@ class Service:
             return None
         if days == 0:
             return "now"
-        start = pipeline.recording_start(folder)
+        start = pipeline.retention_start(folder)
         return (start + timedelta(days=days)).isoformat(timespec="minutes") if start else None
 
     # ------------------------------------------------------------ corrections

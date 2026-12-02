@@ -70,6 +70,21 @@ def test_retention_in_days(home):
     assert entry[new.name]["audio_delete"][:10] == (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
 
 
+def test_imported_file_counts_from_the_import_not_the_meeting(home):
+    """A Teams recording from September imported today keeps its audio for the retention period (lost the audio
+    of «Fibu-Schulung Teil 1» right after transcribing, so no listening samples for naming the speakers)."""
+    base = home / "recordings"
+    meeting = _recording(base, 70)
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    pipeline.update_meta(meeting, imported={"file": "x.mp4", "pictures": None, "at": now})
+    older = _recording(base, 71)                                   # imported before this fix: no «at», the consent counts
+    pipeline.update_meta(older, imported={"file": "y.mp4", "pictures": None}, consent={"timestamp": now})
+    s = _service(audio_days="14")
+    assert s.cleanup() == []
+    entry = {r["id"]: r for r in s.recordings()}
+    assert entry[meeting.name]["audio_delete"][:10] == (datetime.now() + timedelta(days=14)).strftime("%Y-%m-%d")
+
+
 def test_zero_days_and_unlimited(home):
     r = _recording(home / "recordings", 0.01)
     assert _service(audio_days="").cleanup() == []

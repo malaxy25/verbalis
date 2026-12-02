@@ -305,6 +305,20 @@ def recording_start(folder: Path) -> datetime | None:
         return None
 
 
+def retention_start(folder: Path) -> datetime | None:
+    """From when the audio retention period counts: the recording's start – for an imported file the time of the
+    import, not the meeting's (a Teams recording from September would lose its audio right after transcribing)."""
+    imported = read_meta(folder).get("imported")
+    if isinstance(imported, dict):
+        at = imported.get("at") or (read_meta(folder).get("consent") or {}).get("timestamp")
+        try:
+            if at:
+                return datetime.fromisoformat(at)
+        except ValueError:
+            pass
+    return recording_start(folder)
+
+
 # ---------------------------------------------------------------- transcription
 
 PARTIAL = "transcript.partial.json"   # finished pieces while a transcription runs (resume after a crash)
