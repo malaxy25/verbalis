@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.51 – 2026-12-02
+- **Import an audio or video file** (e.g. a Teams meeting recording): «Datei importieren …» in the recording
+  view, or `verbalis import <file>` on the command line. The sound becomes the «others» track; from a video,
+  the slides and screens become snapshots as during a live recording. Title and start come from the Teams file
+  name. The recording is then ready to transcribe.
+- **Fixed:** the audio of an imported file was deleted right after transcribing when the meeting was older than
+  the retention period – no listening samples for naming the speakers. The period now counts from the import.
+- **Dependencies:** sherpa-onnx 2.0 (speaker separation, same results in a comparison on a real recording),
+  ctranslate2 4.9, onnxruntime 1.32 and 21 more; PyAV 19.0.2 (19.0.1 was withdrawn for a memory bug when
+  decoding audio).
+
 ## 0.7.50 – 2026-11-27
 - **Panel «Bilder»: Shift+click chooses a range** – every picture from the last clicked one to this one (or
   un-chooses them, if the last one was just un-chosen). Also with Shift+Space.
