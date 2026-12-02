@@ -115,4 +115,5 @@ def test_service_resumes_cut_off_transcriptions_at_start(home):
     (folder / pipeline.PARTIAL).write_text("{}")                   # the app was closed while transcribing
     make_service()
     assert wait_until(lambda: (folder / "transcript.json").exists())
-    assert not (folder / pipeline.PARTIAL).exists()
+    # the partial file goes right after transcript.json is written (pipeline) - on a slow runner the check came between
+    assert wait_until(lambda: not (folder / pipeline.PARTIAL).exists())
