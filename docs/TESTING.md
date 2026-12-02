@@ -87,7 +87,7 @@ During development every UI change was clicked through this way with Playwright.
 ## Catalogue
 
 <!-- catalog:start -->
-437 tests in 41 files.
+438 tests in 41 files.
 
 ### `test_acceleration.py` (10)
 
@@ -132,13 +132,14 @@ Window size and position, log output without console, file dialog filter.
 - **App ends without python clean up only while audio is open on mac** – Regression 0.7.33: on the Mac the app sometimes crashed on quitting (after waking up) – a CoreAudio
 - **Linux without gtk bindings starts qt directly** – pipx on Ubuntu: no `gi` → pywebview logged «GTK cannot be loaded» with a traceback twice before Qt.
 
-### `test_audio.py` (10)
+### `test_audio.py` (11)
 
 Compressing and retaining the audio files.
 
 - **Compress wav to flac**
 - **Delete audio keeps transcript**
 - **Retention in days**
+- **Imported file counts from the import not the meeting** – A Teams recording from September imported today keeps its audio for the retention period (lost the audio
 - **Zero days and unlimited**
 - **Size limit deletes oldest first**
 - **No retranscription without audio**
