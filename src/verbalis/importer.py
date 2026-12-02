@@ -18,8 +18,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-import numpy as np
-
 from . import __version__, screens
 from .pipeline import COMPLETE, consent_record, write_json_atomic
 
