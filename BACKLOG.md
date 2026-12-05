@@ -4,24 +4,16 @@ Open items, roughly in priority order. Done items move to `CHANGELOG.md`.
 Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/deploy ·
 **[privacy]** data protection · **[tocco]** needed before use at tocco
 
-## Current state (28 Nov 2026)
+## Current state (5 Dec 2026)
 
-- **0.7.50 released (27 Nov)** – panel «Bilder»: Shift+click / Shift+Space chooses a range, a click keeps the scroll
-  position (only the selection is redrawn, thumbnails cached).
-- **CI (28 Nov):** release runs are queued (`concurrency: release`) – two quick pushes had started two release runs for
-  0.7.50, the second failed at the tag (harmless, release was fine).
-- **0.7.49** (snapshot items planned 25 Nov, see CHANGELOG) and the device switch (0.7.47, tested in a real call) are done.
-- **Next step:** Andrea tests the snapshots in a real Teams call (`docs/TESTING.md`, «Snapshots in a real Teams
-  call»), especially whether «Wechseln» to the Teams call window gives real pictures (PrintWindow on the GPU-drawn
-  new Teams may be black – then the hint must be dropped or limited).  Still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
+- **0.7.51 released (2 Dec)** – import an audio/video file («Datei importieren …» or `verbalis import <file>`),
+  audio retention of imports counts from the import, dependency updates (#9: sherpa-onnx 2.0, ctranslate2 4.9, …).
+- **Snapshots in a real Teams call:** done – Andrea 5 Dec 2026: the pictures work well.
+- **CI (28 Nov):** release runs are queued (`concurrency: release`).
+- **Next step:** open – still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
+  Import: maybe drag & drop onto the window. Dependabot PR #5 (upload-artifact 7, download-artifact 8) is open.
 - **Code signing:** SignPath Foundation declined (27 Nov, too little public visibility); Apple on hold (CHF 109).
   See the «Code signing» item below.
-- **Import a file (2 Dec 2026, CLI done, not released):** `verbalis import <file>` (importer.py) – Teams recording
-  → «others» track + snapshots (prepared), meta `imported`. Used for the two Fibu trainings (Sep/Oct 2026, 105 and
-  114 min: 75 s each, 120/311 pictures). **UI (2 Dec, committed locally, not pushed):** link «Datei importieren …»
-  next to «Geräte neu laden» (needs the consent checkbox), open dialog, progress below it, the new recording is selected;
-  «Personen am Mikrofon» hidden for imports. Still open: test in the real app (dialog, progress), CHANGELOG entry
-  with the next release; maybe drag & drop onto the window.
 - **Open questions for Andrea:** code signing – reapply later, paid SignPath or something else?
 - **Prerequisites / start check:** restart Verbalis after a pull (start menu runs the repo `.venv`).
 - **Decided:** no video recording; Markdown + picture folder; one search field (Andrea 24 Nov); «Nur Mikrofon»
@@ -30,32 +22,12 @@ Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/
 - **Later:** adding system audio to a microphone-only recording mid-way (second step of the switch); OCR on the
   snapshots; diarization during a recording parked (needs the whole recording).
 
-## 0.7.34 – next
+## Transcript quality – open (version notes 0.7.27–0.7.38 are in the CHANGELOG)
 
-**Status 23 Oct 2026:** 0.7.38 released (speaker box without speakers, MLX file name, Linux Qt/lspci,
-GPU measurements). 0.7.37 released (fixed download names for frehner.tech). 0.7.36 released (experimental tests in the diagnosis: load Nvidia libraries or
-MLX with a button, speed test CPU vs. graphics chip, notification and call-detection checks). 0.7.35 released (lost audio device reconnects instead of ending the recording;
-Nvidia GPU via `verbalis gpu --install`; MLX measuring on Macs). 0.7.34 released (Linux experimental: call detection via pactl, notify-send
-notifications, single instance, pipx install; macOS: no crash on quitting with an open audio device). 0.7.33 released (speaker box: the name field is the only list of
-participants; the track named in «Anzahl Personen auf dieser Spur»). 0.7.32 released (split paragraphs with Enter, Shift+Enter line breaks, word
-timestamps kept, time left during diarization, participants to pick in the speaker box, wider fields,
-monthly search for new Swiss German models). Not measured: `gcoli/whisper-large-v3-swiss-german-mit` –
-turbo already needs ~1.1–1.2× real time on Andrea's PC, large-v3 would be several times slower.
-`Flurin17/cohere-transcribe-swiss-german` is new but non-commercial (cc-by-nc).
-
-0.7.33 (20 Oct 2026): one participant list in the speaker box, track named in the people count.
-0.7.32 (20 Oct 2026): split paragraphs with Enter, word timestamps kept, time left during diarization,
-participants in the speaker box, model search.
-0.7.31 (19 Oct 2026): «Sprechertrennung» Standard 0.7 / Eher weniger Personen 0.9, «Kurze Einwürfe am Rand
-zeigen», «1» shown for a track that is not told apart.
-0.7.30 (17 Oct 2026): introduction for new users, tracks «Mikrofon»/«Systemton», «Person 1, 2, …» on the
-microphone, Mac no longer experimental.
-0.7.29 (15 Oct 2026): «Problem melden» (Google Sheet via Apps Script), Mac certificate path after the
-self-move, gcoli from our mirror.
-0.7.28 (15 Oct 2026): stricter update checks (SHA-256 required, Mac: same certificate), list groups fixed.
-0.7.27 (14 Oct 2026): a known number of people joins similar voices (`merge_to_count`) – on-site
-recordings with 2 and 4 people: 75 % / 90 % right instead of 56 % / 76 %. Per-turn re-assignment was
-tried and dropped (not better). Idea for later: «klingt ähnlich wie …» hints when merging by hand.
+Not measured: `gcoli/whisper-large-v3-swiss-german-mit` – turbo already needs ~1.1–1.2× real time on Andrea's PC,
+large-v3 would be several times slower. `Flurin17/cohere-transcribe-swiss-german` is non-commercial (cc-by-nc).
+Per-turn speaker re-assignment was tried and dropped (0.7.27, not better). Idea for later: «klingt ähnlich wie …»
+hints when merging by hand.
 
 1. **«Leise oder undeutliche Stellen»: Standard / empfindlicher (VAD)** – first a `compare` option to
    measure; the recording 2026-10-14_110111 (a quiet second speaker) may be used for it. **[quality]**
