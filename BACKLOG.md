@@ -12,7 +12,7 @@ Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/
 - **CI (28 Nov):** release runs are queued (`concurrency: release`).
 - **Next step:** open – still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
   Import: drag & drop onto the window built locally 7 Dec (not released; Andrea tests on Windows, then Mac).
-  AI notes step 0: `tools/ai_notes/` (plan, prompt, rating sheet, runner for Ollama) – waits for Andrea (downloads, meetings).
+  AI notes step 0 done 7 Dec: failed (see «Later – AI meeting notes»), nothing to build.
 - **Code signing:** SignPath Foundation declined (27 Nov, too little public visibility); Apple on hold (CHF 109).
   See the «Code signing» item below.
 - **Open questions for Andrea:** code signing – reapply later, paid SignPath or something else?
@@ -54,7 +54,13 @@ hints when merging by hand.
    48 min) – the reference uses whole segments, so the measurement cannot see this; if it happens more
    often, split paragraphs at speaker changes (word timestamps exist).
 
-## Later – AI meeting notes (planned 20 Oct 2026, on hold; local test wanted 2 Dec 2026)
+## Later – AI meeting notes (planned 20 Oct 2026; step 0 failed 7 Dec 2026 → not building)
+
+- **Result step 0 (7 Dec 2026, `tools/ai_notes/bewertung.md`):** qwen3:8b via Ollama on Andrea's laptop (CPU only,
+  15.5 GB RAM), LA SBV 25 Nov (41 min): 27.6 min, 10.4 GB RAM, 1.2 tokens/s; decisions wrong or «offen», 2 tasks
+  invented, main topic missing, ~80 % to rewrite (bar: a third). Second meeting (Poly, 66 min) stopped: RAM full.
+  A 4B model would be faster but understand even less. Revisit only with a GPU machine or a cloud model approved
+  by tocco. Ollama and the test data were removed again.
 
 - **Step 0 – hand test, no code (Andrea 2 Dec 2026, about half a day):** LM Studio or Ollama (both on llama.cpp)
   on the PC, a current 8B model (Qwen 3 8B or newer – check first what is current), context ≥ 16k. Same prompt,
