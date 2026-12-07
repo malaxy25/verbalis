@@ -53,7 +53,7 @@ def main() -> None:
     p.add_argument("--project", default="")
     p.add_argument("--ctx", type=int, default=16384)
     a = p.parse_args()
-    date = a.date or (re.match(r"\d{4}-\d{2}-\d{2}", a.folder.name) or [""])[0] or "offen"
+    date = a.date or (re.search(r"\d{4}-\d{2}-\d{2}", a.folder.name) or [""])[0] or "offen"
     prompt, shortened = build_prompt(a.folder, date, a.project, a.ctx)
 
     start = time.perf_counter()
