@@ -19,7 +19,7 @@ def constant(name):
 
 
 STUBS = """
-function element(tag, attrs, ...children) {
+function elem(tag, attrs, ...children) {
   const node = { tag, attrs: attrs || {}, children, listeners: {}, scrollTop: 0,
     addEventListener(kind, f) { (this.listeners[kind] ||= []).push(f); },
     setAttribute(k, v) { this.attrs[k] = v; },
@@ -39,7 +39,7 @@ function find(node, cls) {
   return null;
 }
 function fire(node, kind, event = {}) { for (const f of node.listeners[kind] || []) f({ preventDefault() {}, ...event }); }
-function lazyImage() { return element("img", {}); }
+function lazyImage() { return elem("img", {}); }
 function timeText(s) { return String(s); }
 function showMessage(m) { console.error(m); }
 const state = {};

@@ -123,3 +123,22 @@ def test_only_the_dropped_file_can_be_imported_once():
     assert api.import_dropped(True)["ok"] is False                       # nothing dropped any more
     api._on_drop({"dataTransfer": {"files": [{"name": "x.txt", "pywebviewFullPath": "C:/x.txt"}]}})
     assert shown[-1].startswith('fileDropped("", "') and api._dropped is None
+
+
+def test_ui_globals_do_not_clash_with_pywebview_dom_scripts():
+    """pywebview's DOM API (drag and drop) runs scripts with global `var element`, `var value` … in the page.
+    A UI function with the same name was overwritten: «Audiogeräte konnten nicht gelesen werden: element is not
+    a function», recording list empty."""
+    import re
+    from pathlib import Path
+
+    import webview
+
+    package = Path(webview.__file__).parent
+    injected = set()
+    for path in [*package.glob("dom/*.py"), *package.glob("js/*.js")]:
+        injected |= set(re.findall(r"\bvar (\w+)", path.read_text(encoding="utf-8")))
+    assert "element" in injected
+    index = (Path(__file__).parents[1] / "src" / "verbalis" / "ui" / "index.html").read_text(encoding="utf-8")
+    declared = set(re.findall(r"^(?:async )?(?:function\*? |(?:let|const|var) )(\w+)", index, re.M))
+    assert not declared & injected

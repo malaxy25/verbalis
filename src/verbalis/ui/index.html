@@ -1203,7 +1203,7 @@ async function call(name, ...args) {
   return r.data;
 }
 
-function element(day, attributes = {}, ...children) {
+function elem(day, attributes = {}, ...children) {
   const el = document.createElement(day);
   for (const [k, v] of Object.entries(attributes)) {
     if (k === "class") el.className = v;
@@ -1334,7 +1334,7 @@ function renderList() {
   list.replaceChildren();
   if (searchingAll()) { renderSearchResults(list); return; }
   if (!state.recordings.length) {
-    list.append(element("li", { class: "list-empty" }, "Noch keine Aufnahmen. Mit + lässt sich eine Aufnahme planen."));
+    list.append(elem("li", { class: "list-empty" }, "Noch keine Aufnahmen. Mit + lässt sich eine Aufnahme planen."));
     return;
   }
   const collapsed = state.collapsed || (state.collapsed = collapsedGroups());
@@ -1351,26 +1351,26 @@ function renderList() {
       current = group;
       const closed = collapsed.has(group.key);
       const count = ordered.filter((x) => groupOf(x).key === group.key).length;
-      list.append(element("li", { class: "group" }, element("button", {
+      list.append(elem("li", { class: "group" }, elem("button", {
         type: "button", class: "group-head", "aria-expanded": String(!closed),
-        onclick: () => toggleGroup(group.key) }, element("span", { class: "chevron", "aria-hidden": "true" }, closed ? "▸" : "▾"),
-        ` ${group.label}`, element("span", { class: "group-count" }, String(count)))));
+        onclick: () => toggleGroup(group.key) }, elem("span", { class: "chevron", "aria-hidden": "true" }, closed ? "▸" : "▾"),
+        ` ${group.label}`, elem("span", { class: "group-count" }, String(count)))));
       items = closed ? null : list;
     }
     if (!items) continue;
     const statusClass = { running: "is-active", paused: "is-active", queued: "is-active", error: "is-error", recording: "is-recording", planned: "is-planned" }[a.status] || "";
-    const button = element("button", {
+    const button = elem("button", {
         type: "button",
         "aria-current": String(a.id === state.selected),
         onclick: () => { state.selected = a.id; renderList(); renderContent(); closeListFlyout(); },
       },
-      element("span", { class: "date" }, a.title || shortDate(a)),
-      element("span", { class: "duration" }, a.duration_s != null ? timeText(a.duration_s) : ""),
-      element("span", { class: "when" }, [shortDate(a), a.project].filter(Boolean).join(" · ")),
-      element("span", { class: `status ${statusClass}` }, STATUS_TEXT[a.status] || ""),
-      STATE_SHORT[a.state] ? element("span", { class: "flag", title: STATE_TEXT[a.state] }, STATE_SHORT[a.state]) : null,
+      elem("span", { class: "date" }, a.title || shortDate(a)),
+      elem("span", { class: "duration" }, a.duration_s != null ? timeText(a.duration_s) : ""),
+      elem("span", { class: "when" }, [shortDate(a), a.project].filter(Boolean).join(" · ")),
+      elem("span", { class: `status ${statusClass}` }, STATUS_TEXT[a.status] || ""),
+      STATE_SHORT[a.state] ? elem("span", { class: "flag", title: STATE_TEXT[a.state] }, STATE_SHORT[a.state]) : null,
     );
-    items.append(element("li", {}, button));
+    items.append(elem("li", {}, button));
   }
 }
 
@@ -1399,48 +1399,48 @@ async function renderContent(force = false) {
   const content = $("content");
 
   if (!a) {
-    content.replaceChildren(element("div", { class: "empty" },
-      element("h2", {}, "Bereit für die erste Aufnahme"),
-      element("p", {}, "Mikrofon und Tonausgabe wählen, die Zustimmung aller Teilnehmenden bestätigen und mit dem roten Knopf starten. Nach dem Beenden entsteht das Transkript automatisch."),
+    content.replaceChildren(elem("div", { class: "empty" },
+      elem("h2", {}, "Bereit für die erste Aufnahme"),
+      elem("p", {}, "Mikrofon und Tonausgabe wählen, die Zustimmung aller Teilnehmenden bestätigen und mit dem roten Knopf starten. Nach dem Beenden entsteht das Transkript automatisch."),
     ));
     return;
   }
 
-  const transcribeButton = (text) => element("button", {
+  const transcribeButton = (text) => elem("button", {
     type: "button", class: "action primary",
     onclick: async () => { try { await call("transcribe", a.id); await loadList(); } catch (e) { showMessage(e.message); } },
   }, text);
 
   switch (a.status) {
     case "planned":
-      content.replaceChildren(detailsPanel(a, true), element("div", { class: "empty" },
-        element("h2", {}, "Geplante Aufnahme"),
-        element("p", {}, "Zur Meeting-Zeit diesen Eintrag auswählen, die Zustimmung aller Teilnehmenden bestätigen und mit dem "
+      content.replaceChildren(detailsPanel(a, true), elem("div", { class: "empty" },
+        elem("h2", {}, "Geplante Aufnahme"),
+        elem("p", {}, "Zur Meeting-Zeit diesen Eintrag auswählen, die Zustimmung aller Teilnehmenden bestätigen und mit dem "
           + "roten Knopf aufnehmen – die Aufnahme kommt in diesen Eintrag, mit allen Angaben."),
-        element("div", { class: "actions" }, deleteRecordingButton(a.id, "Geplante Aufnahme löschen")),
+        elem("div", { class: "actions" }, deleteRecordingButton(a.id, "Geplante Aufnahme löschen")),
       ));
       return;
     case "recording":
-      content.replaceChildren(detailsPanel(a), speakerMarks(a), element("div", { class: "empty" },
-        element("h2", {}, "Aufnahme läuft"),
-        element("p", { class: "live-status", id: "live-status", hidden: "" }),
-        element("p", {}, state.settings.auto_transcribe === "on"
+      content.replaceChildren(detailsPanel(a), speakerMarks(a), elem("div", { class: "empty" },
+        elem("h2", {}, "Aufnahme läuft"),
+        elem("p", { class: "live-status", id: "live-status", hidden: "" }),
+        elem("p", {}, state.settings.auto_transcribe === "on"
           ? "Das Transkript wird nach dem Beenden der Aufnahme automatisch erstellt."
           : "Nach dem Beenden: Anzahl Personen prüfen und «Transkribieren» wählen. Name, Projekt und Teilnehmende lassen sich schon jetzt erfassen."),
       ));
       return;
     case "queued":
       if (pause === "manual") {
-        content.replaceChildren(detailsPanel(a), element("div", { class: "empty" },
-          element("h2", {}, "Transkriptionen sind pausiert"),
-          element("p", {}, "Diese Aufnahme wird transkribiert, sobald die Transkription fortgesetzt wird."),
-          element("div", { class: "actions" },
-            element("button", { type: "button", class: "action primary", onclick: togglePause }, "Fortsetzen")),
+        content.replaceChildren(detailsPanel(a), elem("div", { class: "empty" },
+          elem("h2", {}, "Transkriptionen sind pausiert"),
+          elem("p", {}, "Diese Aufnahme wird transkribiert, sobald die Transkription fortgesetzt wird."),
+          elem("div", { class: "actions" },
+            elem("button", { type: "button", class: "action primary", onclick: togglePause }, "Fortsetzen")),
         ));
       } else {
-        content.replaceChildren(detailsPanel(a), element("div", { class: "empty" },
-          element("h2", {}, "Wartet auf Transkription"),
-          element("p", {}, pause === "recording"
+        content.replaceChildren(detailsPanel(a), elem("div", { class: "empty" },
+          elem("h2", {}, "Wartet auf Transkription"),
+          elem("p", {}, pause === "recording"
             ? "Wird transkribiert, sobald die laufende Aufnahme beendet ist."
             : "Eine andere Aufnahme wird gerade transkribiert. Diese kommt danach an die Reihe."),
         ));
@@ -1449,37 +1449,37 @@ async function renderContent(force = false) {
     case "running":
     case "paused":
       // title, project and notes stay editable: the finished transcript takes them from the recording (0.7.49)
-      content.replaceChildren(detailsPanel(a), element("div", { class: "progress", id: "progress" },
-        element("h2", {}, "Transkript wird erstellt"),
-        element("div", { class: "bar" }, element("div", { id: "progress-bar" })),
-        element("p", { id: "progress-text" }, "Wird vorbereitet"),
-        element("p", { class: "remaining", id: "progress-remaining" }, ""),
-        element("div", { class: "actions" },
-          element("button", { type: "button", class: "action", id: "btn-pause", onclick: togglePause }, "Pausieren")),
-      ), element("section", { class: "partial", id: "partial", "aria-label": "Bisher transkribiert", hidden: "" }));
+      content.replaceChildren(detailsPanel(a), elem("div", { class: "progress", id: "progress" },
+        elem("h2", {}, "Transkript wird erstellt"),
+        elem("div", { class: "bar" }, elem("div", { id: "progress-bar" })),
+        elem("p", { id: "progress-text" }, "Wird vorbereitet"),
+        elem("p", { class: "remaining", id: "progress-remaining" }, ""),
+        elem("div", { class: "actions" },
+          elem("button", { type: "button", class: "action", id: "btn-pause", onclick: togglePause }, "Pausieren")),
+      ), elem("section", { class: "partial", id: "partial", "aria-label": "Bisher transkribiert", hidden: "" }));
       state.partialShown = 0;
       if (state.lastState) showProgress(state.lastState);
       return;
     case "error":
-      content.replaceChildren(element("div", { class: "empty" },
-        element("h2", {}, "Transkription fehlgeschlagen"),
-        element("p", {}, a.error || "Unbekannter Fehler."),
-        element("div", { class: "actions" }, a.audio ? transcribeButton("Erneut transkribieren") : null,
-          element("button", { type: "button", class: "action", onclick: () => $("btn-settings").click() }, "Einstellungen öffnen"),
+      content.replaceChildren(elem("div", { class: "empty" },
+        elem("h2", {}, "Transkription fehlgeschlagen"),
+        elem("p", {}, a.error || "Unbekannter Fehler."),
+        elem("div", { class: "actions" }, a.audio ? transcribeButton("Erneut transkribieren") : null,
+          elem("button", { type: "button", class: "action", onclick: () => $("btn-settings").click() }, "Einstellungen öffnen"),
           deleteRecordingButton(a.id)),
       ));
       return;
     case "none": {
       const people = a.audio ? peopleFields(a) : null;
-      content.replaceChildren(detailsPanel(a), element("div", { class: "empty" },
-        element("h2", {}, a.audio ? "Bereit zum Transkribieren" : "Noch kein Transkript"),
+      content.replaceChildren(detailsPanel(a), elem("div", { class: "empty" },
+        elem("h2", {}, a.audio ? "Bereit zum Transkribieren" : "Noch kein Transkript"),
         problemBox(a),
-        element("p", {}, a.audio
+        elem("p", {}, a.audio
           ? "Wie viele Personen sprechen auf jeder Spur? Leer lassen, wenn du es nicht weisst – dann schätzt Verbalis es selbst."
           : "Das Audio dieser Aufnahme wurde gelöscht, ein Transkript lässt sich nicht mehr erstellen."),
         people ? people.box : null,
-        element("div", { class: "actions" },
-          a.audio ? element("button", { type: "button", class: "action primary", onclick: async () => {
+        elem("div", { class: "actions" },
+          a.audio ? elem("button", { type: "button", class: "action primary", onclick: async () => {
             try { await call("transcribe", a.id, people.values()); await loadList(); } catch (e) { showMessage(e.message); }
           } }, "Transkribieren") : null,
           folderButton(a.id), deleteRecordingButton(a.id)),
@@ -1503,16 +1503,16 @@ const STATE_TEXT = {
 function problemBox(a) {
   const missing = (a.missing_tracks || []).map((t) => TRACK_LABELS[t] || t);
   if (!STATE_TEXT[a.state] && !missing.length) return null;
-  return element("div", { class: "problem-box", role: "note" },
-    element("strong", {}, STATE_TEXT[a.state] || "Diese Aufnahme ist unvollständig."),
-    a.problem ? element("span", {}, a.problem + " ") : null,
-    missing.length ? element("span", {}, `Es fehlt die Spur: ${missing.join(", ")}.`) : null,
+  return elem("div", { class: "problem-box", role: "note" },
+    elem("strong", {}, STATE_TEXT[a.state] || "Diese Aufnahme ist unvollständig."),
+    a.problem ? elem("span", {}, a.problem + " ") : null,
+    missing.length ? elem("span", {}, `Es fehlt die Spur: ${missing.join(", ")}.`) : null,
   );
 }
 
 /* Details of a recording: name, project, date, participants, notes. Each field saves itself when it is left. */
 function detailsPanel(a, open = false) {
-  const saved = element("span", { class: "saved", "aria-live": "polite" });
+  const saved = elem("span", { class: "saved", "aria-live": "polite" });
   const save = async (data) => {
     try {
       const details = await call("update_details", a.id, data);
@@ -1523,7 +1523,7 @@ function detailsPanel(a, open = false) {
       return details;
     } catch (e) { showMessage(e.message); }
   };
-  const title = element("input", { type: "text", class: "title-input", "aria-label": "Name der Aufnahme",
+  const title = elem("input", { type: "text", class: "title-input", "aria-label": "Name der Aufnahme",
     maxlength: "200", autocomplete: "off", placeholder: "Name der Aufnahme" });
   title.value = a.title || "";
   title.addEventListener("change", () => save({ title: title.value }));
@@ -1533,29 +1533,29 @@ function detailsPanel(a, open = false) {
     setTimeout(() => { title.focus(); title.select(); }, 0);
   }
 
-  const projects = element("datalist", { id: `projects-${a.id}` });
-  call("projects").then((names) => projects.replaceChildren(...names.map((n) => element("option", { value: n })))).catch(() => {});
-  const project = element("input", { type: "text", list: projects.id, maxlength: "100", autocomplete: "off",
+  const projects = elem("datalist", { id: `projects-${a.id}` });
+  call("projects").then((names) => projects.replaceChildren(...names.map((n) => elem("option", { value: n })))).catch(() => {});
+  const project = elem("input", { type: "text", list: projects.id, maxlength: "100", autocomplete: "off",
     placeholder: "z.B. Kunde oder Projekt", "aria-label": "Projekt" });
   project.value = a.project || "";
   project.addEventListener("change", () => save({ project: project.value }));
 
   let when;
   if (a.status === "planned") {
-    when = element("input", { type: "datetime-local", "aria-label": "Datum und Startzeit" });
+    when = elem("input", { type: "datetime-local", "aria-label": "Datum und Startzeit" });
     const d = startDate(a);
     if (d) when.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     when.addEventListener("change", () => when.value && save({ start: when.value }));
   } else {
-    when = element("span", { class: "when-text" }, longDate(a));
+    when = elem("span", { class: "when-text" }, longDate(a));
   }
 
   const lines = (track) => ((a.participants || {})[track] || []).join("\n");
   const area = (label, value, onSave, rows = 3) => {
-    const field = element("textarea", { rows: String(rows), "aria-label": label });
+    const field = elem("textarea", { rows: String(rows), "aria-label": label });
     field.value = value;
     field.addEventListener("change", () => onSave(field.value));
-    return element("label", { class: "field" }, element("span", {}, label), field);
+    return elem("label", { class: "field" }, elem("span", {}, label), field);
   };
   const participants = (track, text) => area(text, lines(track), async (value) => {
     const details = await save({ participants: { ...(a.participants || {}), [track]: value } });
@@ -1564,21 +1564,21 @@ function detailsPanel(a, open = false) {
     if (a.status === "done") await refreshSpeakers(a);
     if (a.status === "recording") document.querySelector(".marks")?.redraw();   // the names to click
   });
-  const more = element("details", { class: "details-more" },
-    element("summary", {}, "Teilnehmende und Notizen"),
-    element("div", { class: "details-grid" },
+  const more = elem("details", { class: "details-more" },
+    elem("summary", {}, "Teilnehmende und Notizen"),
+    elem("div", { class: "details-grid" },
       participants("me", "Am Mikrofon"),
       participants("others", "Im Systemton (Call)"),
       area("Notizen", a.notes || "", (value) => save({ notes: value }), 4)),
-    element("small", { class: "edit-hint" }, "Ein Name pro Zeile. Die Namen lassen sich später in der Sprecherbox auswählen."));
+    elem("small", { class: "edit-hint" }, "Ein Name pro Zeile. Die Namen lassen sich später in der Sprecherbox auswählen."));
   if (open || a.status === "planned" || (a.notes || "").trim()) more.open = true;   // notes stay in view
 
-  return element("section", { class: "details-panel", "aria-label": "Angaben zur Aufnahme" },
-    element("div", { class: "details-top" },   // title, project and date in one line when there is room
+  return elem("section", { class: "details-panel", "aria-label": "Angaben zur Aufnahme" },
+    elem("div", { class: "details-top" },   // title, project and date in one line when there is room
       title,
-      element("div", { class: "details-row" },
-        element("label", {}, element("span", {}, "Projekt"), project, projects),
-        element("label", {}, element("span", {}, a.status === "planned" ? "Geplant für" : "Aufgenommen"), when),
+      elem("div", { class: "details-row" },
+        elem("label", {}, elem("span", {}, "Projekt"), project, projects),
+        elem("label", {}, elem("span", {}, a.status === "planned" ? "Geplant für" : "Aufgenommen"), when),
         saved)),
     more);
 }
@@ -1588,7 +1588,7 @@ function detailsPanel(a, open = false) {
 const MARKS_SHOWN = 6;   // the latest marks, each can be taken back
 
 function speakerMarks(a) {
-  const box = element("section", { class: "marks", "aria-label": "Wer spricht gerade?" });
+  const box = elem("section", { class: "marks", "aria-label": "Wer spricht gerade?" });
   let marks = a.speaker_marks || [];
   let open = null;                 // {track, name}: the person whose marks are listed (click on the number)
   let said = null, saidAt = 0;     // speaker_mark_texts(): what was said at each mark, and when it was asked
@@ -1643,55 +1643,55 @@ function speakerMarks(a) {
       missing += names.filter((n) => !done(n)).length;
       const count = (n) => marks.filter((m) => m.track === track && sameName(m.name, n)).length;
       const isOpen = (n) => Boolean(open && open.track === track && sameName(open.name, n));
-      rows.push(element("div", { class: "marks-row" }, element("span", {}, label),
-        ...names.map((n) => element("span", { class: "mark-name" },
-          element("button", { type: "button", class: done(n) ? "action marked" : "action",
+      rows.push(elem("div", { class: "marks-row" }, elem("span", {}, label),
+        ...names.map((n) => elem("span", { class: "mark-name" },
+          elem("button", { type: "button", class: done(n) ? "action marked" : "action",
             title: marked(n) ? `Jetzt spricht ${n} (schon markiert)` : done(n) ? `${n} wird automatisch zugeordnet`
               : `Jetzt spricht ${n}`, onclick: () => mark(n, track) }, done(n) ? `✓ ${n}` : n),
-          ...(count(n) ? [element("button", { type: "button", class: "action mark-count",
+          ...(count(n) ? [elem("button", { type: "button", class: "action mark-count",
             "aria-expanded": String(isOpen(n)), title: `Alle ${count(n)} Marken von ${n} anzeigen`,
             "aria-label": `${count(n)} Marken von ${n} anzeigen`, onclick: () => toggle(track, n) },
             String(count(n)))] : [])))));
     }
-    const input = element("input", { type: "text", maxlength: "80", autocomplete: "off",
+    const input = elem("input", { type: "text", maxlength: "80", autocomplete: "off",
       placeholder: "Neuer Name", "aria-label": "Neuer Name – spricht jetzt" });
     const add = () => { const n = input.value.trim(); if (n) mark(n, newTrack); };
     input.addEventListener("keydown", (event) => { if (event.key === "Enter") add(); });
-    rows.push(element("div", { class: "marks-row" }, element("span", {}, rows.length ? "" : "Teilnehmende"),
-      input, element("button", { type: "button", class: "action", onclick: add }, "spricht jetzt")));
+    rows.push(elem("div", { class: "marks-row" }, elem("span", {}, rows.length ? "" : "Teilnehmende"),
+      input, elem("button", { type: "button", class: "action", onclick: add }, "spricht jetzt")));
     const first = Math.max(0, marks.length - MARKS_SHOWN);
-    const recent = marks.slice(first).map((m, i) => element("span", {}, `${timeText(m.t)} ${m.name}`,
-      element("button", { type: "button", title: "Marke entfernen", "aria-label": `Marke ${m.name} entfernen`,
+    const recent = marks.slice(first).map((m, i) => elem("span", {}, `${timeText(m.t)} ${m.name}`,
+      elem("button", { type: "button", title: "Marke entfernen", "aria-label": `Marke ${m.name} entfernen`,
         onclick: () => remove(first + i) }, "×")));
     const list = [];   // the marks of the person whose number was clicked
     if (open) {
       const own = marks.map((m, i) => [m, i]).filter(([m]) => m.track === open.track && sameName(m.name, open.name));
       if (!own.length) open = null;
-      else list.push(element("div", { class: "marks-list", "aria-label": `Marken von ${open.name}` },
-        element("header", {}, element("span", {}, `Marken von ${open.name}`),
-          element("button", { type: "button", title: "Schliessen", "aria-label": "Liste schliessen",
+      else list.push(elem("div", { class: "marks-list", "aria-label": `Marken von ${open.name}` },
+        elem("header", {}, elem("span", {}, `Marken von ${open.name}`),
+          elem("button", { type: "button", title: "Schliessen", "aria-label": "Liste schliessen",
             onclick: () => { open = null; draw(); } }, "×")),
-        element("ol", {}, ...own.map(([m, i]) => {
+        elem("ol", {}, ...own.map(([m, i]) => {
           const text = said && said.texts ? said.texts[i] : undefined;
           const shown = text ? `«${text}»` : text === "" ? "(nichts gesagt)"
             : said && !said.live ? "" : "Text folgt, sobald dieser Teil transkribiert ist …";
-          return element("li", {}, element("span", { class: "when" }, timeText(m.t)),
-            element("span", { class: text ? "said" : "said waiting" }, shown),
-            element("button", { type: "button", title: "Marke entfernen", "aria-label": `Marke ${timeText(m.t)} entfernen`,
+          return elem("li", {}, elem("span", { class: "when" }, timeText(m.t)),
+            elem("span", { class: text ? "said" : "said waiting" }, shown),
+            elem("button", { type: "button", title: "Marke entfernen", "aria-label": `Marke ${timeText(m.t)} entfernen`,
               onclick: () => remove(i) }, "×"));
         }))));
     }
     const allDone = rows.length && !missing;
     box.classList.toggle("done", Boolean(allDone));
     box.replaceChildren(
-      element("h3", {}, allDone ? "Wer spricht gerade? ✓ Alle markiert" : "Wer spricht gerade?"),
-      element("p", { class: "hint" }, allDone
+      elem("h3", {}, allDone ? "Wer spricht gerade? ✓ Alle markiert" : "Wer spricht gerade?"),
+      elem("p", { class: "hint" }, allDone
         ? "Jede Person hat eine Marke – mehr braucht es nicht. Weitere Klicks helfen nur bei ähnlichen Stimmen."
         : "Klick auf einen Namen, wenn die Person spricht. Nach dem Transkribieren bekommt die Stimme an dieser Stelle "
           + "den Namen – einmal pro Person genügt."),
       ...rows,
       ...list,
-      ...(recent.length ? [element("div", { class: "marks-recent" }, ...recent)] : []));
+      ...(recent.length ? [elem("div", { class: "marks-recent" }, ...recent)] : []));
   };
   box.redraw = draw;
   draw();
@@ -1703,7 +1703,7 @@ function speakerMarks(a) {
 function peopleFields(a) {
   const known = a.people || {};
   const input = (track, label) => {
-    const field = element("input", { type: "number", min: "0", max: "30", placeholder: "automatisch",
+    const field = elem("input", { type: "number", min: "0", max: "30", placeholder: "automatisch",
       inputmode: "numeric", "aria-label": label });
     const listed = ((a.participants || {})[track] || []).length;   // from the participants entered
     const apart = state.settings[`diarize_${track}`] === "on";
@@ -1712,17 +1712,17 @@ function peopleFields(a) {
   };
   const me = input("me", "Personen am Mikrofon");
   const others = input("others", "Personen im Systemton");
-  const box = element("div", { class: "people-fields" },
-    a.imported ? null : element("label", {}, element("span", {}, "Personen am Mikrofon"), me,   // a file has no microphone track
-      element("small", {}, "z.B. 2 bei einer Besprechung vor Ort")),
-    element("label", {}, element("span", {}, "Personen im Systemton"), others,
-      element("small", {}, "die anderen im Teams-Call – 0 = weglassen, z.B. vor Ort aus Versehen mit aufgenommen")),
+  const box = elem("div", { class: "people-fields" },
+    a.imported ? null : elem("label", {}, elem("span", {}, "Personen am Mikrofon"), me,   // a file has no microphone track
+      elem("small", {}, "z.B. 2 bei einer Besprechung vor Ort")),
+    elem("label", {}, elem("span", {}, "Personen im Systemton"), others,
+      elem("small", {}, "die anderen im Teams-Call – 0 = weglassen, z.B. vor Ort aus Versehen mit aufgenommen")),
   );
   return { box, values: () => ({ me: a.imported ? "" : me.value.trim(), others: others.value.trim() }) };
 }
 
 function folderButton(id) {
-  return element("button", { type: "button", class: "action", onclick: () => call("open_folder", id).catch((e) => showMessage(e.message)) }, "Ordner öffnen");
+  return elem("button", { type: "button", class: "action", onclick: () => call("open_folder", id).catch((e) => showMessage(e.message)) }, "Ordner öffnen");
 }
 
 async function renderTranscript(a) {
@@ -1731,16 +1731,16 @@ async function renderTranscript(a) {
   if (!t || state.selected !== a.id) return;
 
   const meName = (t.tracks && t.tracks.me) || null;
-  const headerList = element("dl");
+  const headerList = elem("dl");
   for (const [k, v] of Object.entries(t.header || {})) {
     if (k === "Aufnahme" || k === "Projekt") continue;   // the project is in the field above
-    headerList.append(element("div", {}, element("dt", {}, k), element("dd", {}, v)));
+    headerList.append(elem("div", {}, elem("dt", {}, k), elem("dd", {}, v)));
   }
-  headerList.append(element("div", {}, element("dt", {}, "Audio"), element("dd", {}, audioText(a))));
-  const pictureCount = element("dd", {}, picturesText(t));
-  if ((t.pictures || []).length) headerList.append(element("div", {}, element("dt", {}, "Bilder"), pictureCount));
+  headerList.append(elem("div", {}, elem("dt", {}, "Audio"), elem("dd", {}, audioText(a))));
+  const pictureCount = elem("dd", {}, picturesText(t));
+  if ((t.pictures || []).length) headerList.append(elem("div", {}, elem("dt", {}, "Bilder"), pictureCount));
 
-  const copyButton = element("button", { type: "button", class: "action" }, "Transkript kopieren");
+  const copyButton = elem("button", { type: "button", class: "action" }, "Transkript kopieren");
   copyButton.addEventListener("click", async () => {
     let markdown = t.markdown || "";
     try { markdown = (await call("transcript", a.id)).markdown || markdown; } catch (_) { /* copy what is shown */ }
@@ -1749,20 +1749,20 @@ async function renderTranscript(a) {
     setTimeout(() => (copyButton.textContent = "Transkript kopieren"), 2000);
   });
 
-  const header = element("header", { class: "transcript-header" },
+  const header = elem("header", { class: "transcript-header" },
     detailsPanel(a),
     problemBox(a),
     headerList,
-    element("div", { class: "actions" },
+    elem("div", { class: "actions" },
       copyButton,
       a.audio ? retranscribeButton(a.id, !!t.edited) : null,
       moreMenu(a),   // «Zum Korrigieren klicken» is the tooltip of every paragraph
     ),
   );
 
-  const body = element("div", { class: "transcript" });
+  const body = elem("div", { class: "transcript" });
   if (!t.segments.length) {
-    body.append(element("p", { class: "empty" }, "Im Transkript ist kein gesprochener Text. Pegel und Gerätewahl der Aufnahme prüfen."));
+    body.append(elem("p", { class: "empty" }, "Im Transkript ist kein gesprochener Text. Pegel und Gerätewahl der Aufnahme prüfen."));
   }
   renderSegments(body, a.id, t.segments, t.speakers, meName, true, !!a.audio, a.participants || {});
   // a change of the pictures (panel «Bilder» or «Weglassen» at a picture): transcript, panel and count follow
@@ -1813,8 +1813,8 @@ let undoTimer = null;
 function showUndo(text, undo) {
   document.querySelector(".undo-toast")?.remove();
   clearTimeout(undoTimer);
-  const toast = element("div", { class: "undo-toast", role: "status" }, element("span", {}, text),
-    element("button", { type: "button", onclick: () => { toast.remove(); clearTimeout(undoTimer); undo(); } }, "Rückgängig"));
+  const toast = elem("div", { class: "undo-toast", role: "status" }, elem("span", {}, text),
+    elem("button", { type: "button", onclick: () => { toast.remove(); clearTimeout(undoTimer); undo(); } }, "Rückgängig"));
   document.body.append(toast);
   undoTimer = setTimeout(() => toast.remove(), UNDO_SECONDS * 1000);
 }
@@ -1838,7 +1838,7 @@ const lazyPictures = new IntersectionObserver((entries) => {
 }, { rootMargin: "400px" });
 
 function lazyImage(id, file, alt) {
-  const img = element("img", { alt, "data-id": id, "data-file": file });
+  const img = elem("img", { alt, "data-id": id, "data-file": file });
   const cached = thumbCache.get(`${id}/${file}`);
   if (cached) img.src = cached; else lazyPictures.observe(img);
   return img;
@@ -1867,14 +1867,14 @@ function picturesPanel(a, t, pictures) {
   let filter = "all";
   let selected = new Set();
   let deleteArmed = false;
-  const summary = element("span", { class: "speaker-names" });
-  const body = element("div", { class: "pictures-body" });
+  const summary = elem("span", { class: "speaker-names" });
+  const body = elem("div", { class: "pictures-body" });
   const hint = "Grün markiert: diese Bilder stehen im Transkript und gehen mit «Für KI kopieren» an die KI – auf den gezeigten "
     + "Inhalt zugeschnitten. Die übrigen waren nur kurz zu sehen oder wiederholen ein früheres Bild. Bilder anklicken, dann "
     + "ins Transkript nehmen, weglassen oder endgültig löschen (z.B. ein fremdes Fenster).";
-  const panel = element("details", { class: "speakers-panel pictures-panel", "aria-label": "Bilder" },
-    element("summary", {}, element("h3", {}, "Bilder"), summary,
-      element("span", { class: "help", tabindex: "0", title: hint, "aria-label": hint }, "?")),
+  const panel = elem("details", { class: "speakers-panel pictures-panel", "aria-label": "Bilder" },
+    elem("summary", {}, elem("h3", {}, "Bilder"), summary,
+      elem("span", { class: "help", tabindex: "0", title: hint, "aria-label": hint }, "?")),
     body);
   panel.open = Boolean((state.picturesOpen || {})[a.id]);
   panel.addEventListener("toggle", () => { state.picturesOpen = { ...(state.picturesOpen || {}), [a.id]: panel.open }; });
@@ -1893,7 +1893,7 @@ function picturesPanel(a, t, pictures) {
 
   /* A click only changes the selection: the tiles stay (no new grid), so the scroll position and the loaded
      pictures stay too (bug 27 Nov 2026: every click jumped back to the first picture). */
-  const actionsBox = element("div", { class: "pictures-actions" });
+  const actionsBox = elem("div", { class: "pictures-actions" });
   const tiles = new Map();   // source → tile of the pictures shown now
   let shown = [];
   let anchor = null;         // last picture clicked without Shift: one end of a Shift range
@@ -1901,9 +1901,9 @@ function picturesPanel(a, t, pictures) {
   const drawSelection = () => {
     const chosen = (t.pictures || []).filter((p) => selected.has(p.source));
     const n = chosen.length;
-    const button = (label, onclick, extra = {}) => element("button", { type: "button", class: "action", onclick, ...extra }, label);
+    const button = (label, onclick, extra = {}) => elem("button", { type: "button", class: "action", onclick, ...extra }, label);
     actionsBox.replaceChildren(...(n ? [
-      element("span", { class: "count" }, n === 1 ? "1 Bild gewählt" : `${n} Bilder gewählt`),
+      elem("span", { class: "count" }, n === 1 ? "1 Bild gewählt" : `${n} Bilder gewählt`),
       chosen.some((p) => !p.used) ? button(`${n} ins Transkript`, () => act("in")) : null,
       chosen.some((p) => p.used) ? button(`${n} weglassen`, () => act("out")) : null,
       button(deleteArmed ? "Endgültig löschen? Nochmals klicken" : `${n} endgültig löschen`, () => {
@@ -1911,9 +1911,9 @@ function picturesPanel(a, t, pictures) {
         deleteArmed = true;
         drawSelection();
       }, { class: "action danger", title: "Löscht die Bilddateien – lässt sich nicht rückgängig machen" }),
-      element("button", { type: "button", class: "link-button",
+      elem("button", { type: "button", class: "link-button",
         onclick: () => { selected = new Set(); anchor = null; deleteArmed = false; drawSelection(); } }, "Auswahl aufheben"),
-    ] : [element("span", { class: "count" }, "Bilder anklicken, um sie auszuwählen – mit Shift einen ganzen Bereich")]));
+    ] : [elem("span", { class: "count" }, "Bilder anklicken, um sie auszuwählen – mit Shift einen ganzen Bereich")]));
     for (const [source, tile] of tiles) tile.setAttribute("aria-pressed", String(selected.has(source)));
   };
 
@@ -1947,16 +1947,16 @@ function picturesPanel(a, t, pictures) {
     shown = all.filter(test);
     const scrolled = body.querySelector(".pictures-grid")?.scrollTop || 0;   // keep the place after in/out/delete
     tiles.clear();
-    const grid = shown.length ? element("div", { class: "pictures-grid" }, ...shown.map((p) => {
-      const tile = element("div", { class: `picture-tile${p.used ? "" : " unused"}`, role: "button", tabindex: "0",
+    const grid = shown.length ? elem("div", { class: "pictures-grid" }, ...shown.map((p) => {
+      const tile = elem("div", { class: `picture-tile${p.used ? "" : " unused"}`, role: "button", tabindex: "0",
         "aria-label": `Bild ${timeText(p.t)}, ${pictureState(p)}` },
         lazyImage(a.id, p.source, `Bildschirm ${timeText(p.t)}`),
-        element("div", { class: "tile-head" }, element("time", {}, timeText(p.t)),
-          element("button", { type: "button", class: "tile-open", title: "Original gross anzeigen", onclick: (event) => {
+        elem("div", { class: "tile-head" }, elem("time", {}, timeText(p.t)),
+          elem("button", { type: "button", class: "tile-open", title: "Original gross anzeigen", onclick: (event) => {
             event.stopPropagation();
             call("open_screen_image", a.id, p.source).catch((e) => showMessage(e.message));
           } }, "Original")),
-        element("span", { class: `tile-state${p.used ? " used" : ""}` }, pictureState(p)));
+        elem("span", { class: `tile-state${p.used ? " used" : ""}` }, pictureState(p)));
       tile.addEventListener("mousedown", (event) => { if (event.shiftKey) event.preventDefault(); });   // no text selection
       tile.addEventListener("click", (event) => pick(p.source, event.shiftKey));
       tile.addEventListener("keydown", (event) => {
@@ -1964,11 +1964,11 @@ function picturesPanel(a, t, pictures) {
       });
       tiles.set(p.source, tile);
       return tile;
-    })) : element("p", { class: "pictures-empty" }, "Keine Bilder in dieser Auswahl.");
+    })) : elem("p", { class: "pictures-empty" }, "Keine Bilder in dieser Auswahl.");
     body.replaceChildren(
-      element("div", { class: "pictures-tools" },
-        element("div", { class: "pictures-filter", role: "group", "aria-label": "Bilder filtern" },
-          ...filters.map(([key, label, f]) => element("button", { type: "button", "aria-pressed": String(key === filter),
+      elem("div", { class: "pictures-tools" },
+        elem("div", { class: "pictures-filter", role: "group", "aria-label": "Bilder filtern" },
+          ...filters.map(([key, label, f]) => elem("button", { type: "button", "aria-pressed": String(key === filter),
             onclick: () => { filter = key; body.querySelector(".pictures-grid")?.scrollTo(0, 0); draw(); } },
             `${label} (${all.filter(f).length})`))),
         actionsBox),
@@ -1992,35 +1992,35 @@ function renderSegments(body, id, segments, speakerMap, meName, editable, playab
     const track = trackOf(s);
     if (s.aside) {
       const host = asideHost(segments, index);
-      const text = element("span", { class: "aside-text" }, s.text);
-      const item = element("div", { class: `aside ${track}`, "data-index": String(index) },
-        element("span", { class: "aside-who", "data-speaker-id": s.speaker_id || "" }, s.speaker || ""), ": ", text,
-        " ", element("time", {}, timeText(s.start)));
+      const text = elem("span", { class: "aside-text" }, s.text);
+      const item = elem("div", { class: `aside ${track}`, "data-index": String(index) },
+        elem("span", { class: "aside-who", "data-speaker-id": s.speaker_id || "" }, s.speaker || ""), ": ", text,
+        " ", elem("time", {}, timeText(s.start)));
       if (editable) {
         text.title = "Zum Korrigieren klicken";
         text.addEventListener("click", () => editParagraph(id, index, item, text));
       }
       if (host !== null && columns.has(host)) columns.get(host).append(item);
-      else body.append(element("div", { class: "paragraph lone-aside" }, element("div"), element("div"), element("div", { class: "asides" }, item)));
+      else body.append(elem("div", { class: "paragraph lone-aside" }, elem("div"), elem("div"), elem("div", { class: "asides" }, item)));
       return;
     }
-    const text = element("p", { class: "text" }, s.text);
+    const text = elem("p", { class: "text" }, s.text);
     const sameTrack = speakers.filter(([, info]) => info.track === track);
     const who = editable && s.speaker_id
-      ? element("button", { type: "button", class: "who who-button", title: "Einer anderen Person zuweisen",
+      ? elem("button", { type: "button", class: "who who-button", title: "Einer anderen Person zuweisen",
           "data-speaker-id": s.speaker_id,
           onclick: (event) => chooseSpeaker(id, index, s, sameTrack, event.currentTarget, participants[track] || []) },
         s.speaker || "")
-      : element("div", { class: "who", "data-speaker-id": s.speaker_id || "" }, s.speaker || "");
-    const asides = element("div", { class: "asides" });
+      : elem("div", { class: "who", "data-speaker-id": s.speaker_id || "" }, s.speaker || "");
+    const asides = elem("div", { class: "asides" });
     columns.set(index, asides);
-    const paragraph = element("div", { class: `paragraph ${track}`, "data-index": String(index) },
-      element("div", {}, who, element("time", {}, timeText(s.start),
-        playable ? element("button", { type: "button", class: "play-passage", title: "Diese Stelle anhören",
+    const paragraph = elem("div", { class: `paragraph ${track}`, "data-index": String(index) },
+      elem("div", {}, who, elem("time", {}, timeText(s.start),
+        playable ? elem("button", { type: "button", class: "play-passage", title: "Diese Stelle anhören",
           "aria-label": `Absatz ab ${timeText(s.start)} anhören`,
           onclick: (event) => playAudio(`passage:${index}`, () => call("audio_clip", id, s.start, s.end), event.currentTarget) }, "▶")
           : null)),
-      element("div", {}, text),
+      elem("div", {}, text),
       asides,
     );
     if (editable) {
@@ -2041,18 +2041,18 @@ function placeScreens(body, id, segments, screens, pictures = null) {
   const rows = [...body.querySelectorAll(":scope > .paragraph[data-index]")];
   for (const shot of screens) {
     const img = lazyImage(id, shot.file, `Bildschirm ${timeText(shot.t)}`);
-    const tools = element("span", { class: "shot-tools" },
-      shot.source && shot.source !== shot.file ? element("button", { type: "button", title: "Den ganzen Bildschirm anzeigen",
+    const tools = elem("span", { class: "shot-tools" },
+      shot.source && shot.source !== shot.file ? elem("button", { type: "button", title: "Den ganzen Bildschirm anzeigen",
         onclick: () => call("open_screen_image", id, shot.source).catch((e) => showMessage(e.message)) }, "Original") : null,
-      pictures ? element("button", { type: "button", title: "Nicht ins Transkript und nicht an die KI",
+      pictures ? elem("button", { type: "button", title: "Nicht ins Transkript und nicht an die KI",
         onclick: () => pictures.choose([shot.source], "out") }, "Weglassen") : null);
-    const row = element("div", { class: "paragraph screen-shot" },
-      element("div", {}, element("div", { class: "who" }, "Bildschirm"), element("time", {}, timeText(shot.t))),
-      element("div", {}, element("span", { class: "shot-wrap" },
-        element("button", { type: "button", class: "shot", title: "Gross anzeigen",
+    const row = elem("div", { class: "paragraph screen-shot" },
+      elem("div", {}, elem("div", { class: "who" }, "Bildschirm"), elem("time", {}, timeText(shot.t))),
+      elem("div", {}, elem("span", { class: "shot-wrap" },
+        elem("button", { type: "button", class: "shot", title: "Gross anzeigen",
           onclick: () => call("open_screen_image", id, shot.file).catch((e) => showMessage(e.message)) }, img),
         tools)),
-      element("div"));
+      elem("div"));
     const next = rows.find((r) => segments[Number(r.dataset.index)].start >= shot.t);
     if (next) body.insertBefore(row, next); else body.append(row);
   }
@@ -2080,9 +2080,9 @@ function speakersPanel(a, t) {
     // offer the number of people, otherwise there was no way to tell them apart afterwards
     const tracks = speakerTracks(t);
     if (!tracks.length) return null;
-    return element("section", { class: "speakers-panel", "aria-label": "Sprecher" },
-      element("h3", {}, "Sprecher"),
-      element("p", { class: "hint" }, "Die Sprecher wurden nicht unterschieden. Sprechen mehrere Personen auf einer Spur: "
+    return elem("section", { class: "speakers-panel", "aria-label": "Sprecher" },
+      elem("h3", {}, "Sprecher"),
+      elem("p", { class: "hint" }, "Die Sprecher wurden nicht unterschieden. Sprechen mehrere Personen auf einer Spur: "
         + "Anzahl eintragen und «Neu zuordnen»."),
       ...tracks.map((track) => trackGroup(track, [], speakerCountRow(a, t, {}, track))));
   }
@@ -2112,11 +2112,11 @@ function speakersPanel(a, t) {
 
   const sorted = entries.filter(([id]) => talk[id]).sort(([x], [y]) => talk[y] - talk[x]);
   const shownNames = () => sorted.map(([id, info]) => t.speakers[id].name || info.name).join(", ");
-  const names = element("span", { class: "speaker-names" }, "");
+  const names = elem("span", { class: "speaker-names" }, "");
   const rows = sorted.map(([id, info]) => {
     typed[id] = info.name;
-    const saved = element("span", { class: "saved", "aria-live": "polite" });
-    const input = element("input", { type: "text", value: info.name, "aria-label": `Name für ${info.name}`, autocomplete: "off",
+    const saved = elem("span", { class: "saved", "aria-live": "polite" });
+    const input = elem("input", { type: "text", value: info.name, "aria-label": `Name für ${info.name}`, autocomplete: "off",
       list: `people-${a.id}-${info.track}` });   // the participants entered for this track
     input.addEventListener("input", () => { typed[id] = input.value.trim() || info.name; });
     input.addEventListener("change", () => saveName(id, input, saved));
@@ -2133,23 +2133,23 @@ function speakersPanel(a, t) {
     }
     const others = entries.filter(([other, o]) => other !== id && o.track === info.track && talk[other]);
     const fillMerge = (select) => select.replaceChildren(
-      element("option", { value: "" }, "Gleiche Person wie …"),
-      ...others.sort(([x], [y]) => talk[y] - talk[x]).map(([other]) => element("option", { value: other }, typed[other])));
-    const merge = others.length ? element("select", { "aria-label": `${info.name}: gleiche Person wie`,
+      elem("option", { value: "" }, "Gleiche Person wie …"),
+      ...others.sort(([x], [y]) => talk[y] - talk[x]).map(([other]) => elem("option", { value: other }, typed[other])));
+    const merge = others.length ? elem("select", { "aria-label": `${info.name}: gleiche Person wie`,
       onfocus: (event) => fillMerge(event.target), onmousedown: (event) => fillMerge(event.target),
       onchange: async (event) => {
         const target = event.target.value;
         if (!target) return;
         await saving;               // a name typed just before must be saved before merging
         try { await call("merge_speakers", a.id, id, target); await renderContent(true); } catch (e) { showMessage(e.message); }
-      } }) : element("span");
+      } }) : elem("span");
     if (others.length) fillMerge(merge);
-    const play = element("button", { type: "button", class: "play-button", "aria-label": `Hörprobe von ${info.name}`,
+    const play = elem("button", { type: "button", class: "play-button", "aria-label": `Hörprobe von ${info.name}`,
       title: a.audio ? "Hörprobe abspielen" : "Das Audio dieser Aufnahme wurde gelöscht – keine Hörprobe mehr möglich.",
       onclick: () => playSample(a.id, id, play) }, "▶");
     play.disabled = !a.audio;
-    return element("div", { class: "speaker-row" }, play, input,
-      element("span", { class: "talk" }, `${timeText(talk[id])} Redezeit`, " ", saved), merge,
+    return elem("div", { class: "speaker-row" }, play, input,
+      elem("span", { class: "talk" }, `${timeText(talk[id])} Redezeit`, " ", saved), merge,
       ...splitButton(a, id, (t.split_with || {})[id]));
   });
   names.textContent = shownNames();
@@ -2158,14 +2158,14 @@ function speakersPanel(a, t) {
     + "Wurde eine Person doppelt erkannt: «Gleiche Person wie …» wählen. Einzelne Absätze lassen sich über den Namen im Text umhängen. "
     + "«Neu zuordnen» erkennt die Personen einer Spur neu, wenn die Anzahl nicht stimmt. Spricht unter einem Namen "
     + "noch jemand anderes: ein paar Absätze dieser Person über den Namen im Text umhängen, dann «heraustrennen».";
-  const panel = element("details", { class: "speakers-panel", "aria-label": "Sprecher" },
-    element("summary", {}, element("h3", {}, "Sprecher"), names,
-      element("span", { class: "help", tabindex: "0", title: hint, "aria-label": hint }, "?")),
-    element("div", { class: "speakers-body" }, ...markDoubts(a, t),
+  const panel = elem("details", { class: "speakers-panel", "aria-label": "Sprecher" },
+    elem("summary", {}, elem("h3", {}, "Sprecher"), names,
+      elem("span", { class: "help", tabindex: "0", title: hint, "aria-label": hint }, "?")),
+    elem("div", { class: "speakers-body" }, ...markDoubts(a, t),
       ...speakerTracks(t).map((track) => trackGroup(track,
         rows.filter((_, i) => sorted[i][1].track === track), speakerCountRow(a, t, talk, track)))),
-    ...["me", "others"].map((track) => element("datalist", { id: `people-${a.id}-${track}` },
-      ...((a.participants || {})[track] || []).map((n) => element("option", { value: n })))),
+    ...["me", "others"].map((track) => elem("datalist", { id: `people-${a.id}-${track}` },
+      ...((a.participants || {})[track] || []).map((n) => elem("option", { value: n })))),
   );
   // closed once every speaker has a name; open while one is still «Gegenüber 2», «Person 1» … – or as last chosen
   const chosen = (state.speakersOpen || {})[a.id];
@@ -2180,7 +2180,7 @@ function speakersPanel(a, t) {
 function splitButton(a, sid, names) {
   if (!names || !names.length) return [];
   const label = `«${names.join("», «")}» heraustrennen`;
-  const button = element("button", { type: "button", class: "action split-button",
+  const button = elem("button", { type: "button", class: "action split-button",
     title: a.audio ? "Verbalis vergleicht jede Stelle dieser Stimme mit den markierten oder umgehängten Stellen."
       : "Das Audio dieser Aufnahme wurde gelöscht – trennen ist nicht mehr möglich.",
     onclick: async () => {
@@ -2205,16 +2205,16 @@ function splitButton(a, sid, names) {
 function markDoubts(a, t) {
   const doubts = t.mark_doubts || [];
   if (!doubts.length) return [];
-  const close = element("button", { type: "button", class: "close", title: "Angehört, passt", "aria-label": "Hinweis schliessen",
+  const close = elem("button", { type: "button", class: "close", title: "Angehört, passt", "aria-label": "Hinweis schliessen",
     onclick: async () => {
       try { await call("dismiss_mark_doubts", a.id); t.mark_doubts = []; box.remove(); } catch (e) { showMessage(e.message); }
     } }, "×");
   const items = doubts.map((d, i) => {
-    const play = element("button", { type: "button", class: "play-passage", "aria-label": `Stelle bei ${timeText(d.t)} anhören`,
+    const play = elem("button", { type: "button", class: "play-passage", "aria-label": `Stelle bei ${timeText(d.t)} anhören`,
       title: a.audio ? "Die Stelle anhören (ab 5 Sekunden vorher)" : "Das Audio dieser Aufnahme wurde gelöscht.",
       onclick: (event) => playAudio(`doubt:${i}`, () => call("audio_clip", a.id, Math.max(d.t - 5, 0), d.t + 10), event.currentTarget) }, "▶");
     play.disabled = !a.audio;
-    return element("li", {}, `Bei ${timeText(d.t)} war «${d.name}» markiert, Verbalis hört dort «${d.heard}».`, play);
+    return elem("li", {}, `Bei ${timeText(d.t)} war «${d.name}» markiert, Verbalis hört dort «${d.heard}».`, play);
   });
   // 0.7.45: two people Verbalis heard as one voice are parted by their marks («Neu zuordnen» only joins voices) –
   // only where the marks give a voice sample (a click a bit off, next to the voice, gives none: listen, then ×)
@@ -2222,14 +2222,14 @@ function markDoubts(a, t) {
     const sid = Object.keys(t.speakers || {}).find((id) => t.speakers[id].name === heard);
     return sid ? splitButton(a, sid, (t.split_with || {})[sid]) : [];
   });
-  const box = element("div", { class: "mark-doubts", role: "note" },
-    element("div", {}, element("strong", {}, "Unklar: "),
+  const box = elem("div", { class: "mark-doubts", role: "note" },
+    elem("div", {}, elem("strong", {}, "Unklar: "),
       splits.length ? "Stimmt die Markierung, hat Verbalis zwei Personen als eine Stimme gehört. «Heraustrennen» gibt "
         + "jeder Person ihre eigene Stimme – anhand der Stellen, an denen sie markiert wurde."
         : "Anhören: Wurde nur etwas früh oder spät geklickt, passt es – dann ×. Sonst die Absätze über den Namen im "
         + "Text der richtigen Person geben.",
-      element("ul", {}, ...items),
-      ...(splits.length ? [element("div", { class: "doubt-actions" }, ...splits)] : [])), close);
+      elem("ul", {}, ...items),
+      ...(splits.length ? [elem("div", { class: "doubt-actions" }, ...splits)] : [])), close);
   return [box];
 }
 
@@ -2248,9 +2248,9 @@ function speakerTracks(t) {
 
 /* One track in the speaker box: its speakers, and the number of people with «Neu zuordnen» next to them. */
 function trackGroup(track, rows, count) {
-  return element("div", { class: "speaker-track" },
-    element("div", { class: "track-label" }, TRACK_LABELS[track] || track),
-    element("div", { class: "speaker-list" }, ...rows),
+  return elem("div", { class: "speaker-track" },
+    elem("div", { class: "track-label" }, TRACK_LABELS[track] || track),
+    elem("div", { class: "speaker-list" }, ...rows),
     count);
 }
 
@@ -2279,11 +2279,11 @@ function generatedName(name, trackName) {
    people – without transcribing again. Corrections stay, given names go to the most similar new speaker. */
 function speakerCountRow(a, t, talk, track) {
   const current = Object.entries(t.speakers || {}).filter(([id, info]) => info.track === track && talk[id]).length;
-  const input = element("input", { type: "number", min: "1", max: "30", value: String(Math.max(current, 1)),
+  const input = elem("input", { type: "number", min: "1", max: "30", value: String(Math.max(current, 1)),
     "aria-label": `Anzahl Personen im ${TRACK_LABELS[track] || track}`, inputmode: "numeric" });
   // the explanation is the button's tooltip; the note only says what went wrong
-  const note = element("small", {}, a.audio ? "" : "Audio gelöscht – neu zuordnen nicht mehr möglich.");
-  const button = element("button", { type: "button", class: "action", title: a.audio
+  const note = elem("small", {}, a.audio ? "" : "Audio gelöscht – neu zuordnen nicht mehr möglich.");
+  const button = elem("button", { type: "button", class: "action", title: a.audio
     ? "Erkennt die Personen dieser Spur neu, ohne neu zu transkribieren. Korrekturen und vergebene Namen bleiben erhalten. Läuft im Hintergrund und kann einige Minuten dauern."
     : "Das Audio dieser Aufnahme wurde gelöscht – neu zuordnen ist nicht mehr möglich." }, "Neu zuordnen");
   button.disabled = input.disabled = !a.audio;
@@ -2302,8 +2302,8 @@ function speakerCountRow(a, t, talk, track) {
       button.textContent = "Neu zuordnen";
     }
   });
-  return element("div", { class: "speaker-count" },
-    element("label", {}, "Personen ", input), button, note);
+  return elem("div", { class: "speaker-count" },
+    elem("label", {}, "Personen ", input), button, note);
 }
 
 function playSample(id, speakerId, button) {
@@ -2339,11 +2339,11 @@ async function playAudio(key, fetch, button) {
 function chooseSpeaker(id, index, segment, sameTrack, button, participants = []) {
   const voices = new Set(sameTrack.map(([, info]) => info.name.toLowerCase()));
   const without = participants.filter((n) => !voices.has(n.toLowerCase()));
-  const select = element("select", { class: "who-select", "aria-label": "Absatz zuweisen an" },
-    ...sameTrack.map(([sid, info]) => element("option", { value: sid }, info.name)),
-    ...(without.length ? [element("option", { disabled: "" }, "──────────")] : []),
-    ...without.map((n) => element("option", { value: `name:${n}` }, n)),
-    element("option", { value: "new" }, "Neue Person …"));
+  const select = elem("select", { class: "who-select", "aria-label": "Absatz zuweisen an" },
+    ...sameTrack.map(([sid, info]) => elem("option", { value: sid }, info.name)),
+    ...(without.length ? [elem("option", { disabled: "" }, "──────────")] : []),
+    ...without.map((n) => elem("option", { value: `name:${n}` }, n)),
+    elem("option", { value: "new" }, "Neue Person …"));
   select.value = segment.speaker_id;
   let finished = false;
   const assign = async (name) => {
@@ -2353,7 +2353,7 @@ function chooseSpeaker(id, index, segment, sameTrack, button, participants = [])
     if (finished) return;
     if (select.value === "new") {   // type the name instead
       finished = true;
-      const input = element("input", { type: "text", class: "who-select", maxlength: "80", autocomplete: "off",
+      const input = elem("input", { type: "text", class: "who-select", maxlength: "80", autocomplete: "off",
         placeholder: "Name", "aria-label": "Name der Person" });
       let saved = false;
       const save = async () => {
@@ -2397,11 +2397,11 @@ function audioText(a) {
 
 /* «⋯» menu: the less frequent actions of a recording, so the main buttons stay few */
 function moreMenu(a) {
-  const menu = element("div", { class: "more-menu", role: "menu", "aria-label": "Weitere Aktionen" });
+  const menu = elem("div", { class: "more-menu", role: "menu", "aria-label": "Weitere Aktionen" });
   menu.hidden = true;
-  const toggle = element("button", { type: "button", class: "action", "aria-haspopup": "menu", "aria-expanded": "false",
+  const toggle = elem("button", { type: "button", class: "action", "aria-haspopup": "menu", "aria-expanded": "false",
     title: "Weitere Aktionen", "aria-label": "Weitere Aktionen" }, "⋯");
-  const wrap = element("div", { class: "more" }, toggle, menu);
+  const wrap = elem("div", { class: "more" }, toggle, menu);
   const outside = (event) => { if (!wrap.contains(event.target)) close(); };
   function close() {
     menu.hidden = true;
@@ -2423,9 +2423,9 @@ function moreMenu(a) {
     if (event.key === "ArrowUp") { event.preventDefault(); buttons[(i - 1 + buttons.length) % buttons.length].focus(); }
   });
 
-  const item = (label, onclick, attributes = {}, check = "") => element("button",
+  const item = (label, onclick, attributes = {}, check = "") => elem("button",
     { type: "button", role: "menuitem", ...attributes, onclick },
-    element("span", { class: "check", "aria-hidden": "true" }, check), element("span", {}, label));
+    elem("span", { class: "check", "aria-hidden": "true" }, check), elem("span", {}, label));
   // deleting needs a second click on the same entry
   const dangerous = (label, question, action) => {
     let armed = false;
@@ -2454,7 +2454,7 @@ function moreMenu(a) {
     }, { title: p.text });
     menu.append(button);
   });
-  if ((state.settings.prompts || []).length) menu.append(element("hr"));
+  if ((state.settings.prompts || []).length) menu.append(elem("hr"));
   if (a.audio) {
     menu.append(item("Audio behalten", async () => {
       close();
@@ -2465,7 +2465,7 @@ function moreMenu(a) {
     a.keep_audio ? "✓" : ""));
   }
   menu.append(item("Ordner öffnen", () => { close(); call("open_folder", a.id).catch((e) => showMessage(e.message)); }));
-  menu.append(element("hr"));
+  menu.append(elem("hr"));
   if (a.audio) {
     menu.append(dangerous("Audio löschen", "Endgültig löschen? Nochmals klicken", async () => {
       await call("delete_audio", a.id);
@@ -2483,7 +2483,7 @@ function moreMenu(a) {
 }
 
 function retranscribeButton(id, edited) {
-  const button = element("button", { type: "button", class: "action" }, "Neu transkribieren");
+  const button = elem("button", { type: "button", class: "action" }, "Neu transkribieren");
   let confirmed = false;
   button.addEventListener("click", async () => {
     if (edited && !confirmed) {   // corrections would be overwritten – a second click confirms
@@ -2516,11 +2516,11 @@ function editParagraph(id, index, paragraph, textEl) {
   textEl.removeAttribute("title");
   textEl.focus();
 
-  const bar = element("div", { class: "edit-bar" });
-  const saveButton = element("button", { type: "button", class: "action primary" }, "Korrektur speichern");
-  const cancelButton = element("button", { type: "button", class: "action" }, "Abbrechen");
-  const spellStatus = element("small", { class: "spell-status" }, "Rechtsklick auf ein Wort zeigt Vorschläge");
-  bar.append(saveButton, cancelButton, element("small", {}, aside ? "Strg+Enter speichert, Esc bricht ab."
+  const bar = elem("div", { class: "edit-bar" });
+  const saveButton = elem("button", { type: "button", class: "action primary" }, "Korrektur speichern");
+  const cancelButton = elem("button", { type: "button", class: "action" }, "Abbrechen");
+  const spellStatus = elem("small", { class: "spell-status" }, "Rechtsklick auf ein Wort zeigt Vorschläge");
+  bar.append(saveButton, cancelButton, elem("small", {}, aside ? "Strg+Enter speichert, Esc bricht ab."
     : "Enter trennt den Absatz (z.B. wenn jemand anderes übernimmt), Shift+Enter neue Zeile, Strg+Enter speichert, Esc bricht ab."),
     spellStatus);
   textEl.after(bar);
@@ -2596,16 +2596,16 @@ function suggestionText(v) {
 
 function showSuggestions(id, paragraph, suggestions) {
   const boxes = suggestions.map((v) => {
-    const box = element("input", { type: "checkbox" });   // deliberately not pre-selected
-    return { v, box, row: element("label", {}, box, element("span", {}, suggestionText(v))) };
+    const box = elem("input", { type: "checkbox" });   // deliberately not pre-selected
+    return { v, box, row: elem("label", {}, box, elem("span", {}, suggestionText(v))) };
   });
-  const rememberButton = element("button", { type: "button", class: "action primary" }, "Ausgewählte merken");
-  const closeButton = element("button", { type: "button", class: "action" }, "Nicht merken");
-  const panel = element("div", { class: "suggestions", role: "group", "aria-label": "Korrekturen merken" },
-    element("h3", {}, "Für künftige Transkripte merken?"),
-    element("p", {}, "Nur anhaken, was immer gilt – etwa Namen und Fachbegriffe. Wörter, die je nach Satz anders gemeint sind, besser nicht."),
+  const rememberButton = elem("button", { type: "button", class: "action primary" }, "Ausgewählte merken");
+  const closeButton = elem("button", { type: "button", class: "action" }, "Nicht merken");
+  const panel = elem("div", { class: "suggestions", role: "group", "aria-label": "Korrekturen merken" },
+    elem("h3", {}, "Für künftige Transkripte merken?"),
+    elem("p", {}, "Nur anhaken, was immer gilt – etwa Namen und Fachbegriffe. Wörter, die je nach Satz anders gemeint sind, besser nicht."),
     ...boxes.map((k) => k.row),
-    element("div", { class: "actions" }, rememberButton, closeButton),
+    elem("div", { class: "actions" }, rememberButton, closeButton),
   );
   paragraph.append(panel);
   closeButton.addEventListener("click", () => panel.remove());
@@ -2615,7 +2615,7 @@ function showSuggestions(id, paragraph, suggestions) {
     try {
       const r = await call("remember_corrections", id, rules);
       const more = r.replaced ? ` ${r.replaced} weitere ${r.replaced === 1 ? "Stelle" : "Stellen"} in diesem Transkript korrigiert.` : "";
-      panel.replaceChildren(element("p", { class: "result" }, `Gemerkt.${more}`));
+      panel.replaceChildren(elem("p", { class: "result" }, `Gemerkt.${more}`));
       setTimeout(() => panel.remove(), 3500);
       if (r.replaced) setTimeout(() => renderContent(true), 1200);
     } catch (e) { showMessage(e.message); }
@@ -2626,7 +2626,7 @@ async function copyText(text) {
   // macOS: WebKit refuses the clipboard once Python was asked for the text – Python copies instead
   try { if (await call("copy_text", text)) return; } catch (_) { /* the window's own ways below */ }
   try { await navigator.clipboard.writeText(text); return; } catch (_) { /* fallback below */ }
-  const field = element("textarea", { style: "position:fixed;opacity:0" });
+  const field = elem("textarea", { style: "position:fixed;opacity:0" });
   field.value = text;
   document.body.append(field);
   field.select();
@@ -2705,7 +2705,7 @@ function showScreenStatus(recording) {
   box.dataset.text = key;
   box.classList.toggle("problem", !!s.problem);
   const label = s.paused ? (s.count ? "Bilder fortsetzen" : "Bilder starten") : "Bilder pausieren";
-  box.replaceChildren(element("span", {}, text), s.problem ? null : element("button", { type: "button",
+  box.replaceChildren(elem("span", {}, text), s.problem ? null : elem("button", { type: "button",
     class: "link-button", id: "btn-pause-screens", title: "Nur die Bilder – der Ton wird weiter aufgenommen",
     onclick: async () => {
       try { await call("pause_screens", !s.paused); await poll(); } catch (e) { showMessage(e.message); }
@@ -2725,8 +2725,8 @@ function showMeetingHint(recording) {
     try { await call("dismiss_meeting_window"); box.hidden = true; } catch (e) { showMessage(e.message); }
   };
   box.replaceChildren(
-    element("span", {}, `${m.name} erkannt – Bilder nur vom Meeting-Fenster?`),
-    element("button", { type: "button", class: "link-button", title: m.label, onclick: async () => {
+    elem("span", {}, `${m.name} erkannt – Bilder nur vom Meeting-Fenster?`),
+    elem("button", { type: "button", class: "link-button", title: m.label, onclick: async () => {
       const select = $("sel-screen");
       try {
         await call("switch_screen", m.value);
@@ -2735,7 +2735,7 @@ function showMeetingHint(recording) {
         await poll();
       } catch (e) { showMessage(e.message); }
     } }, "Wechseln"),
-    element("button", { type: "button", class: "link-button", "aria-label": "Hinweis schliessen", title: "Nein, ganzer Bildschirm",
+    elem("button", { type: "button", class: "link-button", "aria-label": "Hinweis schliessen", title: "Nein, ganzer Bildschirm",
       onclick: close }, "×"));
 }
 
@@ -2748,8 +2748,8 @@ function showRecording(recording) {
     const text = liveText(live);
     if (text !== status.dataset.text) {   // redraw only on change: the button must stay clickable
       status.dataset.text = text;
-      status.replaceChildren(element("span", {}, text), live && !live.stopped && !live.problem
-        ? element("button", { type: "button", class: "link-button", onclick: async () => {
+      status.replaceChildren(elem("span", {}, text), live && !live.stopped && !live.problem
+        ? elem("button", { type: "button", class: "link-button", onclick: async () => {
           try { await call("stop_live"); } catch (e) { showMessage(e.message); }
         } }, "Anhalten") : null);
     }
@@ -2982,11 +2982,11 @@ async function showPartial(id) {
   const key = `${partial.until}:${partial.segments.length}`;
   if (box.dataset.key === key) return;
   box.dataset.key = key;
-  const body = element("div", { class: "transcript" });
+  const body = elem("div", { class: "transcript" });
   renderSegments(body, id, partial.segments, {}, (partial.tracks || {}).me, false);
   box.replaceChildren(
-    element("h3", {}, `Bisher transkribiert: bis ${timeText(partial.until)}`),
-    element("p", { class: "hint" }, "Korrigieren und Sprecher benennen geht, sobald das Transkript fertig ist. "
+    elem("h3", {}, `Bisher transkribiert: bis ${timeText(partial.until)}`),
+    elem("p", { class: "hint" }, "Korrigieren und Sprecher benennen geht, sobald das Transkript fertig ist. "
       + "Die Sprechererkennung läuft am Schluss über die ganze Aufnahme."),
     body);
   box.hidden = false;
@@ -3098,9 +3098,9 @@ function showImport(z) {
 const MICROPHONE_ONLY = "__none__";   // «Keiner – nur Mikrofon»: no second track (meeting in a room)
 
 function fillOptions(select, names, fallback, chosen, withNone = false) {
-  select.replaceChildren(element("option", { value: "" }, fallback ? `Systemstandard (${fallback})` : "Bitte Gerät wählen …"));
-  for (const n of names) select.append(element("option", { value: n }, n));
-  if (withNone) select.append(element("option", { value: MICROPHONE_ONLY }, "Keiner – nur Mikrofon (Besprechung vor Ort)"));
+  select.replaceChildren(elem("option", { value: "" }, fallback ? `Systemstandard (${fallback})` : "Bitte Gerät wählen …"));
+  for (const n of names) select.append(elem("option", { value: n }, n));
+  if (withNone) select.append(elem("option", { value: MICROPHONE_ONLY }, "Keiner – nur Mikrofon (Besprechung vor Ort)"));
   select.value = names.includes(chosen) || (withNone && chosen === MICROPHONE_ONLY) ? chosen : "";
 }
 
@@ -3242,8 +3242,8 @@ function showTab(name) {
 async function loadDiagnose() {
   const list = $("diag-info");
   let info;
-  try { info = await call("diagnose_info"); } catch (e) { list.replaceChildren(element("dd", {}, e.message)); return; }
-  list.replaceChildren(...Object.entries(info).flatMap(([k, v]) => [element("dt", {}, k), element("dd", {}, v)]));
+  try { info = await call("diagnose_info"); } catch (e) { list.replaceChildren(elem("dd", {}, e.message)); return; }
+  list.replaceChildren(...Object.entries(info).flatMap(([k, v]) => [elem("dt", {}, k), elem("dd", {}, v)]));
 }
 
 function diagResultText(r) {
@@ -3254,11 +3254,11 @@ function diagResultText(r) {
 
 function renderDiagnosis(d) {
   const steps = $("diag-steps");
-  steps.replaceChildren(...(d.steps || []).map((s) => element("li", { class: s.running ? "running" : "" },
-    element("strong", {}, s.title + (s.running ? " … läuft" : "")),
-    ...s.results.map((r) => element("div", { class: `diag-result ${r.error || r.first_data_s == null || r.hangs ? "bad" : "good"}` },
+  steps.replaceChildren(...(d.steps || []).map((s) => elem("li", { class: s.running ? "running" : "" },
+    elem("strong", {}, s.title + (s.running ? " … läuft" : "")),
+    ...s.results.map((r) => elem("div", { class: `diag-result ${r.error || r.first_data_s == null || r.hangs ? "bad" : "good"}` },
       `${r.device}: ${diagResultText(r)}` + (r.hangs ? ` – hängt beim Schliessen (${r.close_s} s gewartet)` : ""))))));
-  if (d.error) steps.append(element("li", {}, element("div", { class: "diag-result bad" }, `Fehler: ${d.error}`)));
+  if (d.error) steps.append(elem("li", {}, elem("div", { class: "diag-result bad" }, `Fehler: ${d.error}`)));
 }
 
 async function runAudioTest() {
@@ -3286,10 +3286,10 @@ async function checkNetwork() {
   const list = $("diag-network");
   const button = $("btn-diag-network");
   button.disabled = true;
-  list.replaceChildren(element("li", { class: "diag-result" }, "Internetverbindung wird geprüft (bis 25 Sekunden) …"));
+  list.replaceChildren(elem("li", { class: "diag-result" }, "Internetverbindung wird geprüft (bis 25 Sekunden) …"));
   try {
     const results = await call("check_network");
-    list.replaceChildren(...results.map((r) => element("li", { class: `diag-result ${r.ok ? "good" : "bad"}` },
+    list.replaceChildren(...results.map((r) => elem("li", { class: `diag-result ${r.ok ? "good" : "bad"}` },
       `${r.name}: ${r.ok ? "erreichbar" : "nicht erreichbar"} – ${r.detail} (${r.seconds} s)`)));
     // say it right below the buttons too – the list itself may be out of sight
     const failed = results.filter((r) => !r.ok).length;
@@ -3297,7 +3297,7 @@ async function checkNetwork() {
       : `Internet geprüft: alle ${results.length} Dienste erreichbar.`;
     list.scrollIntoView({ block: "nearest", behavior: "smooth" });
   } catch (e) {
-    list.replaceChildren(element("li", { class: "diag-result bad" }, `Prüfung nicht möglich: ${e.message}`));
+    list.replaceChildren(elem("li", { class: "diag-result bad" }, `Prüfung nicht möglich: ${e.message}`));
   } finally {
     button.disabled = false;
   }
@@ -3329,7 +3329,7 @@ function renderAcceleration(a) {
   if (a.notification) lines.push([`Meldung: ${a.notification.detail}`, a.notification.ok]);
   if (a.calls) lines.push([`Anruf-Erkennung: ${a.calls.detail}`, true]);
   $("accel-results").replaceChildren(...lines.map(([text, ok]) =>
-    element("li", { class: `diag-result ${ok ? "good" : "bad"}` }, text)));
+    elem("li", { class: `diag-result ${ok ? "good" : "bad"}` }, text)));
 }
 
 async function loadAcceleration() {
@@ -3415,16 +3415,16 @@ async function loadLog() {
   const list = $("log-list");
   let entries;
   try { entries = await call("logs", $("chk-log-errors").checked); }
-  catch (e) { list.replaceChildren(element("li", { class: "log-empty" }, e.message)); return; }
+  catch (e) { list.replaceChildren(elem("li", { class: "log-empty" }, e.message)); return; }
   if (!entries.length) {
-    list.replaceChildren(element("li", { class: "log-empty" }, "Keine Einträge."));
+    list.replaceChildren(elem("li", { class: "log-empty" }, "Keine Einträge."));
     return;
   }
-  list.replaceChildren(...entries.map((entry) => element("li", {},
-    element("span", { class: "log-time" }, entry.time),
-    element("span", { class: `log-level ${entry.level}` }, entry.level),
-    element("span", { class: "log-message" }, entry.message),
-    entry.details ? element("details", {}, element("summary", {}, "Details"), element("pre", {}, entry.details)) : null,
+  list.replaceChildren(...entries.map((entry) => elem("li", {},
+    elem("span", { class: "log-time" }, entry.time),
+    elem("span", { class: `log-level ${entry.level}` }, entry.level),
+    elem("span", { class: "log-message" }, entry.message),
+    entry.details ? elem("details", {}, elem("summary", {}, "Details"), elem("pre", {}, entry.details)) : null,
   )));
 }
 
@@ -3437,7 +3437,7 @@ async function exportLog() {
 }
 
 function deleteRecordingButton(id, label = "Aufnahme löschen") {
-  const button = element("button", { type: "button", class: "action" }, label);
+  const button = elem("button", { type: "button", class: "action" }, label);
   let confirmed = false;
   button.addEventListener("click", async () => {
     if (!confirmed) {   // deletes audio and transcript – a second click confirms
@@ -3490,12 +3490,12 @@ async function loadScreenSources() {
   try { g = await call("screen_sources"); } catch (_) { /* no display: only «Keine» */ }
   const chosen = select.options.length ? select.value : state.settings.screen || "";
   const short = (label) => label.length > 60 ? label.slice(0, 57) + " …" : label;
-  select.replaceChildren(element("option", { value: "" }, "Keine"));
+  select.replaceChildren(elem("option", { value: "" }, "Keine"));
   const groups = [["Ganzer Bildschirm", g.monitors], ["Meetings", g.meetings || []], ["Weitere Fenster", g.windows]];
   for (const [label, entries] of groups) {
     if (!entries.length) continue;
-    const group = element("optgroup", { label });
-    for (const e of entries) group.append(element("option", { value: e.value, title: e.label }, short(e.label)));
+    const group = elem("optgroup", { label });
+    for (const e of entries) group.append(elem("option", { value: e.value, title: e.label }, short(e.label)));
     select.append(group);
   }
   const values = [...select.options].map((o) => o.value);
@@ -3524,39 +3524,39 @@ function chosenModel() {
 }
 
 function badge(text, kind) {
-  return element("span", { class: `badge ${kind}` }, text);
+  return elem("span", { class: `badge ${kind}` }, text);
 }
 
 function modelCard(m, selected) {
   const update = (state.modelUpdates || {})[m.id] || m.update;
-  const radio = element("input", { type: "radio", name: "model_choice", value: m.id });
+  const radio = elem("input", { type: "radio", name: "model_choice", value: m.id });
   radio.checked = selected;
   const details = [];
   const check = m.check;
   if (update) {
-    details.push(element("span", { class: "update" },
+    details.push(elem("span", { class: "update" },
       `Update verfügbar: Stand vom ${dateText(update.changed)}`
       + (state.settings.model_auto_update === "on" ? " – wird beim nächsten Transkribieren geladen" : "")));
   } else if (check && check.state === "current") {
-    details.push(element("span", { class: "current" },
+    details.push(elem("span", { class: "current" },
       `✓ Neuester Stand${check.changed ? ` vom ${dateText(check.changed)}` : ""} – geprüft ${checkedText(check.checked)}`));
   } else if (check && check.state === "failed") {
-    details.push(element("span", { class: "warning-text" }, `Nicht geprüft – keine Verbindung zu Hugging Face (${checkedText(check.checked)})`));
+    details.push(elem("span", { class: "warning-text" }, `Nicht geprüft – keine Verbindung zu Hugging Face (${checkedText(check.checked)})`));
   } else if (m.local && m.revision) {
-    details.push(element("span", {}, "Noch nicht auf Updates geprüft"));
+    details.push(elem("span", {}, "Noch nicht auf Updates geprüft"));
   }
-  if (m.revision) details.push(element("span", { class: "card-id" }, `Stand ${m.revision}, auf diesem PC seit ${dateText(m.loaded)}`));
-  else if (m.local) details.push(element("span", {}, m.source === "Hugging Face" ? "Auf diesem PC" : `Auf diesem PC (${m.source})`));
-  return element("label", { class: "model-card" },
+  if (m.revision) details.push(elem("span", { class: "card-id" }, `Stand ${m.revision}, auf diesem PC seit ${dateText(m.loaded)}`));
+  else if (m.local) details.push(elem("span", {}, m.source === "Hugging Face" ? "Auf diesem PC" : `Auf diesem PC (${m.source})`));
+  return elem("label", { class: "model-card" },
     radio,
-    element("span", { class: "card-body" },
-      element("span", { class: "card-head" },
-        element("span", { class: "card-name" }, m.name || m.id),
+    elem("span", { class: "card-body" },
+      elem("span", { class: "card-head" },
+        elem("span", { class: "card-name" }, m.name || m.id),
         m.local ? badge("Auf diesem PC", "ok") : badge(m.size_gb ? `Download ca. ${String(m.size_gb).replace(".", ",")} GB` : "Download bei Bedarf", "muted"),
         update ? badge("Update", "new") : null,
       ),
-      m.name && m.name !== m.id ? element("span", { class: "card-id" }, m.id) : null,
-      element("span", { class: "card-text" }, m.description),
+      m.name && m.name !== m.id ? elem("span", { class: "card-id" }, m.id) : null,
+      elem("span", { class: "card-text" }, m.description),
       ...details,
       modelActions(m, update),
     ),
@@ -3598,11 +3598,11 @@ function downloadText(download) {   // an update, or the first download started 
 function modelActions(m, update) {
   const downloading = state.lastState && state.lastState.model_download;
   const busy = downloading && downloading.model === m.id;
-  const actions = element("span", { class: "card-actions" });
-  const act = (label, handler) => element("button", { type: "button", class: "link-button",
+  const actions = elem("span", { class: "card-actions" });
+  const act = (label, handler) => elem("button", { type: "button", class: "link-button",
     onclick: async (event) => { event.preventDefault(); await handler(); } }, label);
   if (busy) {
-    actions.append(element("span", { class: "update", "data-model-progress": m.id },
+    actions.append(elem("span", { class: "update", "data-model-progress": m.id },
       downloadText(downloading)));
   } else if (update) {
     actions.append(act(`Update laden (Stand ${update.revision})`, async () => {
@@ -3652,19 +3652,19 @@ async function openModelUpdates() {
 }
 
 function customCard(selected, value) {
-  const radio = element("input", { type: "radio", name: "model_choice", value: CUSTOM });
+  const radio = elem("input", { type: "radio", name: "model_choice", value: CUSTOM });
   radio.checked = selected;
-  const input = element("input", {
+  const input = elem("input", {
     type: "text", name: "model_custom", placeholder: "Name, Hugging-Face-ID oder Ordner",
     autocomplete: "off", spellcheck: "false", "aria-label": "Eigenes Modell",
   });
   input.value = value || "";
   input.addEventListener("focus", () => { radio.checked = true; markChosen(); });
-  return element("label", { class: "model-card" },
+  return elem("label", { class: "model-card" },
     radio,
-    element("span", { class: "card-body" },
-      element("span", { class: "card-head" }, element("span", { class: "card-name" }, "Anderes Modell …")),
-      element("span", { class: "card-text" }, "Eingebauter Name (z.B. medium), Hugging-Face-ID oder lokaler Ordner. Hugging-Face-Modelle im Transformers-Format zuerst im Terminal konvertieren."),
+    elem("span", { class: "card-body" },
+      elem("span", { class: "card-head" }, elem("span", { class: "card-name" }, "Anderes Modell …")),
+      elem("span", { class: "card-text" }, "Eingebauter Name (z.B. medium), Hugging-Face-ID oder lokaler Ordner. Hugging-Face-Modelle im Transformers-Format zuerst im Terminal konvertieren."),
       input,
     ),
   );
@@ -3748,13 +3748,13 @@ function promptItem(p = { name: "", text: "" }) {
     item.querySelector(".prompt-name").value = from.name || "";
     item.querySelector(".prompt-text").value = from.text || "";
   };
-  const item = element("div", { class: "prompt-item", "data-id": p.id || "" },
-    element("input", { type: "text", class: "prompt-name", "aria-label": "Name im Menü", placeholder: "Name im Menü, z.B. Meeting", autocomplete: "off" }),
-    element("div", { class: "prompt-buttons" },
-      original ? element("button", { type: "button", class: "link-button", title: `«${original.name}» wie ausgeliefert`,
+  const item = elem("div", { class: "prompt-item", "data-id": p.id || "" },
+    elem("input", { type: "text", class: "prompt-name", "aria-label": "Name im Menü", placeholder: "Name im Menü, z.B. Meeting", autocomplete: "off" }),
+    elem("div", { class: "prompt-buttons" },
+      original ? elem("button", { type: "button", class: "link-button", title: `«${original.name}» wie ausgeliefert`,
         onclick: () => fill(original) }, "Standard") : null,
-      element("button", { type: "button", class: "link-button", onclick: () => item.remove() }, "Entfernen")),
-    element("textarea", { class: "prompt-text", "aria-label": "Text für die KI", spellcheck: "false" }));
+      elem("button", { type: "button", class: "link-button", onclick: () => item.remove() }, "Entfernen")),
+    elem("textarea", { class: "prompt-text", "aria-label": "Text für die KI", spellcheck: "false" }));
   fill(p);
   return item;
 }
@@ -3773,17 +3773,17 @@ function collectPrompts() {
 function renderCorrectionList(list) {
   const ul = $("correction-list");
   if (!list.length) {
-    ul.replaceChildren(element("li", {}, element("p", { class: "correction-list-empty" }, "Noch keine Korrekturen gemerkt.")));
+    ul.replaceChildren(elem("li", {}, elem("p", { class: "correction-list-empty" }, "Noch keine Korrekturen gemerkt.")));
     return;
   }
-  ul.replaceChildren(...list.map((entry) => element("li", {},
-    element("button", {
+  ul.replaceChildren(...list.map((entry) => elem("li", {},
+    elem("button", {
       type: "button", class: "target-button", title: `Weitere Variante für «${entry.target}» hinzufügen`,
       onclick: () => { $("corr-target").value = entry.target; $("corr-variant").focus(); },
     }, entry.target),
-    element("span", { class: "edit-hint" }, "statt"),
-    ...entry.variants.map((v) => element("span", { class: "variant" }, v,
-      element("button", {
+    elem("span", { class: "edit-hint" }, "statt"),
+    ...entry.variants.map((v) => elem("span", { class: "variant" }, v,
+      elem("button", {
         type: "button", "aria-label": `«${v}» → «${entry.target}» entfernen`, title: "Entfernen",
         onclick: async () => {
           try { renderCorrectionList(await call("remove_correction", entry.target, v)); } catch (e) { $("model-status").textContent = e.message; }
@@ -3814,8 +3814,8 @@ async function addCorrection() {
 
 function inlineMarkdown(text) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
-  return parts.map((part) => part.startsWith("**") ? element("strong", {}, part.slice(2, -2))
-    : part.startsWith("`") ? element("code", {}, part.slice(1, -1)) : document.createTextNode(part));
+  return parts.map((part) => part.startsWith("**") ? elem("strong", {}, part.slice(2, -2))
+    : part.startsWith("`") ? elem("code", {}, part.slice(1, -1)) : document.createTextNode(part));
 }
 
 function renderNotes(markdown) {
@@ -3824,16 +3824,16 @@ function renderNotes(markdown) {
   for (const raw of markdown.split("\n")) {
     const line = raw.trimEnd();
     if (!line.trim()) { item = null; continue; }
-    if (/^#+ /.test(line)) { list = item = null; fragment.append(element("h3", {}, ...inlineMarkdown(line.replace(/^#+ /, "")))); continue; }
+    if (/^#+ /.test(line)) { list = item = null; fragment.append(elem("h3", {}, ...inlineMarkdown(line.replace(/^#+ /, "")))); continue; }
     if (/^\s*[-*] /.test(line) && !/^\s{2,}/.test(line)) {
-      if (!list) { list = element("ul"); fragment.append(list); }
-      item = element("li", {}, ...inlineMarkdown(line.replace(/^\s*[-*] /, "")));
+      if (!list) { list = elem("ul"); fragment.append(list); }
+      item = elem("li", {}, ...inlineMarkdown(line.replace(/^\s*[-*] /, "")));
       list.append(item);
       continue;
     }
     if (item && /^\s+/.test(line)) { item.append(" ", ...inlineMarkdown(line.trim())); continue; }
     list = item = null;
-    fragment.append(element("p", {}, ...inlineMarkdown(line.trim())));
+    fragment.append(elem("p", {}, ...inlineMarkdown(line.trim())));
   }
   return fragment;
 }
@@ -3855,8 +3855,8 @@ async function openUpdate() {
   if (!info) return;
   state.update = info;
   $("update-body").replaceChildren(
-    element("h2", { id: "update-title" }, `Verbalis ${info.latest} ist verfügbar`),
-    element("p", { class: "lead" }, `Installiert ist Version ${info.current}. Das ist neu:`),
+    elem("h2", { id: "update-title" }, `Verbalis ${info.latest} ist verfügbar`),
+    elem("p", { class: "lead" }, `Installiert ist Version ${info.current}. Das ist neu:`),
     renderNotes(info.notes || "Keine Versionshinweise."),
   );
   const go = $("btn-update-go");
@@ -3944,10 +3944,10 @@ async function showWhatsNew() {
   try { sections = await call("whats_new"); } catch (_) { return; }
   if (!sections || !sections.length) return;
   const body = $("news-body");
-  body.replaceChildren(element("h2", { id: "news-title" }, `Neu in Verbalis ${sections[0].version}`));
-  if (sections.length > 1) body.append(element("p", { class: "lead" }, `Seit deiner letzten Version (${sections.length} Versionen):`));
+  body.replaceChildren(elem("h2", { id: "news-title" }, `Neu in Verbalis ${sections[0].version}`));
+  if (sections.length > 1) body.append(elem("p", { class: "lead" }, `Seit deiner letzten Version (${sections.length} Versionen):`));
   for (const s of sections) {
-    if (sections.length > 1) body.append(element("h3", {}, s.title));
+    if (sections.length > 1) body.append(elem("h3", {}, s.title));
     body.append(renderNotes(s.body));
   }
   $("dlg-news").showModal();
@@ -4206,7 +4206,7 @@ function markedText(text) {
   let at = 0;
   for (const [start, end] of matchSpans(text, search.terms)) {
     if (start < at) continue;
-    parts.push(text.slice(at, start), element("mark", {}, text.slice(start, end)));
+    parts.push(text.slice(at, start), elem("mark", {}, text.slice(start, end)));
     at = end;
   }
   parts.push(text.slice(at));
@@ -4215,16 +4215,16 @@ function markedText(text) {
 
 function renderSearchResults(list) {
   const results = search.results;
-  if (!results) { list.append(element("li", { class: "search-info" }, "Suche läuft …")); return; }
-  if (!results.length) { list.append(element("li", { class: "search-info" }, "Keine Aufnahme gefunden.")); return; }
-  list.append(element("li", { class: "search-info" }, results.length === 1 ? "1 Aufnahme gefunden" : `${results.length} Aufnahmen gefunden`));
+  if (!results) { list.append(elem("li", { class: "search-info" }, "Suche läuft …")); return; }
+  if (!results.length) { list.append(elem("li", { class: "search-info" }, "Keine Aufnahme gefunden.")); return; }
+  list.append(elem("li", { class: "search-info" }, results.length === 1 ? "1 Aufnahme gefunden" : `${results.length} Aufnahmen gefunden`));
   // two groups: found by title, names, project, notes or date first – then those found only in the transcript
   const grouped = results.some((r) => r.in_details) && results.some((r) => !r.in_details);
   let group = null;
   for (const r of results) {
     if (grouped && r.in_details !== group) {
       group = r.in_details;
-      list.append(element("li", { class: "search-group" }, group ? "Nach Titel, Personen, Projekt, Notizen oder Datum"
+      list.append(elem("li", { class: "search-group" }, group ? "Nach Titel, Personen, Projekt, Notizen oder Datum"
         : "Nur im Transkript"));
     }
     const open = (index) => {
@@ -4233,18 +4233,18 @@ function renderSearchResults(list) {
       else paintSearch(true);
     };
     const when = [shortDate(r), r.project].filter(Boolean).join(" · ");
-    list.append(element("li", { class: "search-result" },
-      element("button", { type: "button", "aria-current": String(r.id === state.selected),
+    list.append(elem("li", { class: "search-result" },
+      elem("button", { type: "button", "aria-current": String(r.id === state.selected),
           onclick: () => open(r.snippets.length ? r.snippets[0].index : null) },
-        element("span", { class: "date" }, ...markedText(r.title || shortDate(r))),
-        element("span", { class: "duration" }, !r.places ? "" : r.places === 1 ? "1 Stelle" : `${r.places} Stellen`),
-        element("span", { class: "when" }, ...markedText(when)),
-        (r.found_in || []).length ? element("span", { class: "found-in" }, "Gefunden in: " + r.found_in.join(" · ")) : null),
-      ...r.snippets.map((sn) => element("button", { type: "button", class: "snippet", title: "Diese Stelle zeigen",
+        elem("span", { class: "date" }, ...markedText(r.title || shortDate(r))),
+        elem("span", { class: "duration" }, !r.places ? "" : r.places === 1 ? "1 Stelle" : `${r.places} Stellen`),
+        elem("span", { class: "when" }, ...markedText(when)),
+        (r.found_in || []).length ? elem("span", { class: "found-in" }, "Gefunden in: " + r.found_in.join(" · ")) : null),
+      ...r.snippets.map((sn) => elem("button", { type: "button", class: "snippet", title: "Diese Stelle zeigen",
           onclick: () => open(sn.index) },
-        element("time", {}, timeText(sn.start)), sn.speaker ? `${sn.speaker}: ` : "", ...markedText(sn.text))),
+        elem("time", {}, timeText(sn.start)), sn.speaker ? `${sn.speaker}: ` : "", ...markedText(sn.text))),
       r.places > r.snippets.length
-        ? element("span", { class: "when" }, `und ${r.places - r.snippets.length} weitere – im Transkript mit ↓`) : null,
+        ? elem("span", { class: "when" }, `und ${r.places - r.snippets.length} weitere – im Transkript mit ↓`) : null,
     ));
   }
 }
@@ -4408,10 +4408,10 @@ async function openSpellMenu(event) {
   if (!range) return;
   const word = range.toString();
   const wrong = spell.misspelled.has(word);
-  const menu = element("div", { class: "spell-menu", role: "menu", "aria-label": `Rechtschreibung «${word}»` });
+  const menu = elem("div", { class: "spell-menu", role: "menu", "aria-label": `Rechtschreibung «${word}»` });
   menu.style.left = `${Math.min(event.clientX, window.innerWidth - 240)}px`;
   menu.style.top = `${Math.min(event.clientY + 4, window.innerHeight - 220)}px`;
-  menu.append(element("div", { class: "note" }, wrong ? "Vorschläge werden gesucht …" : `«${word}» ist richtig geschrieben.`));
+  menu.append(elem("div", { class: "note" }, wrong ? "Vorschläge werden gesucht …" : `«${word}» ist richtig geschrieben.`));
   document.body.append(menu);
   spell.menu = menu;
   document.addEventListener("mousedown", closeOnOutside, true);
@@ -4421,14 +4421,14 @@ async function openSpellMenu(event) {
   let suggestions = [];
   try { suggestions = (await call("spelling_suggest", word)).suggestions; } catch (_) { /* show none */ }
   if (spell.menu !== menu) return;    // closed meanwhile
-  const items = suggestions.map((s) => element("button", {
+  const items = suggestions.map((s) => elem("button", {
     type: "button", role: "menuitem", class: "suggestion",
     onclick: () => { replaceWord(range, s); closeSpellMenu(); spell.el && spell.el.focus(); },
   }, s));
   menu.replaceChildren(
-    ...(items.length ? items : [element("div", { class: "note" }, "Keine Vorschläge gefunden.")]),
-    element("hr"),
-    element("button", {
+    ...(items.length ? items : [elem("div", { class: "note" }, "Keine Vorschläge gefunden.")]),
+    elem("hr"),
+    elem("button", {
       type: "button", role: "menuitem",
       onclick: async () => {
         try { await call("spelling_add", word); } catch (e) { showMessage(e.message); }
@@ -4525,10 +4525,10 @@ const TOUR_TEXT = "Grüezi, das ist meine erste Aufnahme mit Verbalis. Heute bes
 const TOUR_HEARD_DB = { me: -42, others: -48 };   // a level above this counts as «Verbalis hears it»
 const tour = { active: false, index: 0, heard: {}, recordingId: null, wasRunning: false, timer: null, key: "" };
 
-const tourParagraph = (text) => element("p", {}, text);
+const tourParagraph = (text) => elem("p", {}, text);
 
 function tourCheck(ok, okText, waitText, bad = false) {
-  return element("p", { class: `tour-check${ok ? " ok" : bad ? " bad" : ""}` }, ok ? `✓ ${okText}` : waitText);
+  return elem("p", { class: `tour-check${ok ? " ok" : bad ? " bad" : ""}` }, ok ? `✓ ${okText}` : waitText);
 }
 
 function tourDeviceExtras() {   // «Geräte neu laden» and the device hint belong to both device steps
@@ -4597,9 +4597,9 @@ const TOUR_STEPS = [
         + "Computer, nichts geht ins Internet."),
       tourParagraph("In ein paar Minuten prüfen wir zusammen Mikrofon und Ton, machen eine kurze Probeaufnahme und "
         + "schauen die wichtigsten Stellen an."),
-      element("label", {}, "Wie heisst du?", element("input", { type: "text", id: "tour-name", autocomplete: "off",
+      elem("label", {}, "Wie heisst du?", elem("input", { type: "text", id: "tour-name", autocomplete: "off",
         placeholder: "z.B. Andrea", value: state.settings.name && state.settings.name !== "Ich" ? state.settings.name : "" })),
-      element("small", {}, "Dein Name steht im Transkript bei allem, was du sagst. Leer lassen heisst «Ich»."),
+      elem("small", {}, "Dein Name steht im Transkript bei allem, was du sagst. Leer lassen heisst «Ich»."),
     ],
     next: "Los geht's",
     leave: async () => {
@@ -4627,7 +4627,7 @@ const TOUR_STEPS = [
     body: () => [
       tourParagraph("Im Teams-Call kommen die anderen über den Lautsprecher oder das Headset. Verbalis nimmt diesen "
         + "Ton direkt ab – als zweite Spur «Systemton»."),
-      element("div", { class: "field-row" }, element("button", { type: "button", class: "action", onclick: playTestTone }, "Testton abspielen")),
+      elem("div", { class: "field-row" }, elem("button", { type: "button", class: "action", onclick: playTestTone }, "Testton abspielen")),
       tourCheck(tour.heard.others, "Verbalis hört den Ton deines Computers.",
         "Spiel den Testton ab. Bewegt sich der Balken nicht: oben das Gerät wählen, über das du Teams hörst."),
     ],
@@ -4639,7 +4639,7 @@ const TOUR_STEPS = [
     targets: () => state.running ? [$("btn-record")] : [$("btn-record"), $("chk-consent").closest("label")],
     body: () => state.running ? [
       tourParagraph("Lies diesen Text vor – auf Schweizerdeutsch oder Hochdeutsch:"),
-      element("blockquote", {}, TOUR_TEXT),
+      elem("blockquote", {}, TOUR_TEXT),
       tourParagraph("Danach den Knopf nochmals drücken, um die Aufnahme zu beenden."),
     ] : [
       tourParagraph("Hake die Zustimmung an – bei der Probe nimmst du nur dich selbst auf – und drück den roten Knopf. "
@@ -4729,7 +4729,7 @@ const TOUR_STEPS = [
       const p = tourProgress();
       if (p.failed) {
         return [tourCheck(false, "", p.text, true),
-          element("div", { class: "field-row" }, element("button", { type: "button", class: "action", onclick: openReport }, "Problem melden …"))];
+          elem("div", { class: "field-row" }, elem("button", { type: "button", class: "action", onclick: openReport }, "Problem melden …"))];
       }
       if (!p.done) return [tourParagraph("Gleich fertig – hier erscheint dann der Text."), tourProgressLine()];
       return [
@@ -4757,10 +4757,10 @@ const TOUR_STEPS = [
 function tourDeleteLine() {
   if (!tour.recordingId) return null;
   if (tour.deleted) return tourCheck(true, "Die Probeaufnahme ist gelöscht.", "");
-  const button = element("button", { type: "button", class: "action", onclick: deleteTourRecording },
+  const button = elem("button", { type: "button", class: "action", onclick: deleteTourRecording },
     tour.deleting ? "Wird gelöscht …" : "Probeaufnahme löschen");
   button.disabled = !!tour.deleting;
-  return element("div", { class: "tour-body" }, element("div", { class: "field-row" }, button),
+  return elem("div", { class: "tour-body" }, elem("div", { class: "field-row" }, button),
     tour.deleteError ? tourCheck(false, "", tour.deleteError, true) : null);
 }
 

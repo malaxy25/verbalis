@@ -10,7 +10,7 @@ from test_ui_list import NODE, functions
 pytestmark = pytest.mark.skipif(NODE is None, reason="needs Node.js")
 
 STUBS = """
-function element(tag, attrs, ...children) {
+function elem(tag, attrs, ...children) {
   return { tag, attrs: attrs || {}, children, addEventListener() {}, replaceChildren(...c) { this.children = c; } };
 }
 function text(node) {
@@ -145,8 +145,8 @@ def test_speaker_marks_box_offers_the_participants_and_the_latest_marks():
 const MARKS_SHOWN = 6;
 const state = {};
 function timeText(s) { return String(s); }
-const original = element;
-element = (...args) => Object.assign(original(...args), { classList: { toggle() {} } });
+const original = elem;
+elem = (...args) => Object.assign(original(...args), { classList: { toggle() {} } });
 const marks = Array.from({ length: 8 }, (_, i) => ({ t: i * 60, name: i % 2 ? "Basil" : "Sandra", track: "others" }));
 const show = (box) => ({ title: text(box.children[0]),
   rows: box.children.filter((c) => c && c.attrs.class === "marks-row").map((r) => r.children.map(text)),
@@ -173,8 +173,8 @@ const MARKS_SHOWN = 6;
 const state = {};
 function timeText(s) { return String(s); }
 function showMessage(m) { console.error(m); }
-const original = element;
-element = (...args) => Object.assign(original(...args), { classList: { toggle() {} }, isConnected: true });
+const original = elem;
+elem = (...args) => Object.assign(original(...args), { classList: { toggle() {} }, isConnected: true });
 const marks = Array.from({ length: 8 }, (_, i) => ({ t: i * 60, name: i % 2 ? "Basil" : "Sandra", track: "others" }));
 const asked = [];
 async function call(name, ...args) {
@@ -213,8 +213,8 @@ def test_speaker_marks_box_shows_yourself_at_the_microphone():
 const MARKS_SHOWN = 6;
 const state = {};
 function timeText(s) { return String(s); }
-const original = element;
-element = (...args) => Object.assign(original(...args), { classList: { toggle() {} } });
+const original = elem;
+elem = (...args) => Object.assign(original(...args), { classList: { toggle() {} } });
 state.settings = { name: "Andrea" };
 const rows = (a) => speakerMarks(a).children.filter((c) => c && c.attrs.class === "marks-row")
   .map((r) => r.children.map(text));

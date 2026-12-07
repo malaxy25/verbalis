@@ -11,7 +11,7 @@ from test_ui_list import functions
 NODE = shutil.which("node")
 
 STUBS = """
-function element(tag, attrs, ...children) { return { tag, attrs: attrs || {}, children, disabled: false }; }
+function elem(tag, attrs, ...children) { return { tag, attrs: attrs || {}, children, disabled: false }; }
 function text(node) { return typeof node === "string" ? node : (node.children || []).filter(Boolean).map(text).join(""); }
 function find(node, tag) {
   if (!node || typeof node === "string") return null;

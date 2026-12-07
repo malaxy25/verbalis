@@ -25,7 +25,7 @@ def functions(*names):
 STUBS = """
 const list = { items: [], replaceChildren() { this.items = []; }, append(x) { this.items.push(x); } };
 const $ = () => list;
-function element(tag, attrs, ...children) { return { tag, attrs: attrs || {}, children }; }
+function elem(tag, attrs, ...children) { return { tag, attrs: attrs || {}, children }; }
 function text(node) { return typeof node === "string" ? node : (node.children || []).filter(Boolean).map(text).join(""); }
 const localStorage = { getItem() { throw new Error("not kept"); }, setItem() { throw new Error("not kept"); } };
 const STATUS_TEXT = {}, STATE_SHORT = {}, STATE_TEXT = {};
