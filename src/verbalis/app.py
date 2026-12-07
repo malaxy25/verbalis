@@ -7,6 +7,7 @@ so the UI can show errors in a readable way.
 
 from __future__ import annotations
 
+import json
 import logging
 import logging.handlers
 import os
@@ -24,15 +25,32 @@ PROJECT_URL = "https://github.com/malaxy25/verbalis/releases"
 # pywebview only accepts letters, digits and spaces before the brackets (no hyphen)
 ZIP_FILTER = "ZIP Archiv (*.zip)"
 MEDIA_FILTER = "Audio und Video (*.mp4;*.m4a;*.mp3;*.wav;*.mov;*.mkv;*.webm;*.ogg;*.flac;*.aac)"
+MEDIA_SUFFIXES = tuple(s.lstrip("*") for s in MEDIA_FILTER[MEDIA_FILTER.index("(") + 1:-1].split(";"))
 ICON = Path(__file__).parent / "ui" / "verbalis.ico"
 log = logging.getLogger("verbalis")
 _MUTEX = None  # holds the lock against opening the app twice (Windows mutex, Linux lock file)
+
+
+def dropped_media(files) -> str:
+    """Full path of the one audio or video file dropped onto the window (pywebview's drop event).
+    pywebview adds «pywebviewFullPath» to each file; anything else is refused with a German message."""
+    paths = [f.get("pywebviewFullPath") for f in files or [] if isinstance(f, dict)]
+    paths = [p for p in paths if p]
+    if not paths:
+        raise RuntimeError("Die abgelegte Datei lässt sich nicht lesen – bitte «Datei importieren …» verwenden.")
+    if len(paths) > 1:
+        raise RuntimeError("Bitte nur eine Datei auf einmal ablegen.")
+    if not paths[0].lower().endswith(MEDIA_SUFFIXES):
+        raise RuntimeError(f"«{Path(paths[0]).name}» ist keine Audio- oder Videodatei – importieren lassen sich "
+                           + ", ".join(MEDIA_SUFFIXES) + ".")
+    return paths[0]
 
 
 class Api:
     def __init__(self, service: Service):
         self._s = service  # leading underscore: not exposed to JavaScript
         self._window = None  # set after the window is created (for the save dialog)
+        self._dropped: str | None = None  # path of the file last dropped onto the window
 
     def _call(self, fn, *args):
         try:
@@ -365,6 +383,27 @@ class Api:
         self._s.import_file(path, True)
         return Path(path).name
 
+    def _on_drop(self, event) -> None:
+        """pywebview drop handler (own thread): remember the dropped file, let the UI ask for consent."""
+        try:
+            self._dropped = dropped_media((event or {}).get("dataTransfer", {}).get("files", []))
+            name, error = Path(self._dropped).name, ""
+        except Exception as e:
+            self._dropped, name, error = None, "", str(e)
+        if self._window is not None:
+            self._window.evaluate_js(f"fileDropped({json.dumps(name)}, {json.dumps(error)})")
+
+    def import_dropped(self, consent):
+        """Import the file last dropped onto the window (only that one – JavaScript can't pass a path)."""
+        return self._call(self._import_dropped, bool(consent))
+
+    def _import_dropped(self, consent: bool) -> str:
+        path, self._dropped = self._dropped, None
+        if not path:
+            raise RuntimeError("Keine Datei abgelegt – bitte nochmals ins Fenster ziehen.")
+        self._s.import_file(path, consent)
+        return Path(path).name
+
     def export_logs(self):
         return self._call(self._export_logs)
 
@@ -483,7 +522,19 @@ def start() -> None:
     window.events.resized += remember_size
     window.events.closing += on_closing
     window.events.closing += notifier.close
-    webview.start(icon=str(ICON), gui=window_library())
+    webview.start(bind_drop, (window, api), icon=str(ICON), gui=window_library())
+
+
+def bind_drop(window, api: Api) -> None:
+    """Accept a file dragged onto the window (import). Only pywebview's own drop handler gets the full path;
+    prevent_default keeps the browser from opening the file."""
+    from webview.dom import DOMEventHandler
+
+    try:
+        window.dom.document.events.dragover += DOMEventHandler(lambda e: None, True, True, debounce=500)
+        window.dom.document.events.drop += DOMEventHandler(api._on_drop, True, True)
+    except Exception:
+        log.exception("Drag and drop not available")
 
 
 def window_library(platform: str = sys.platform, has_gtk: bool | None = None) -> str | None:

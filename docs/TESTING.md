@@ -87,7 +87,7 @@ During development every UI change was clicked through this way with Playwright.
 ## Catalogue
 
 <!-- catalog:start -->
-438 tests in 41 files.
+440 tests in 41 files.
 
 ### `test_acceleration.py` (10)
 
@@ -118,7 +118,7 @@ Experimental tests in the diagnosis: speed test, MLX wheels, notification and ca
 - **Copied text mentions the snapshots when there are some**
 - **Text that no longer exists is reported**
 
-### `test_app.py` (9)
+### `test_app.py` (11)
 
 Window size and position, log output without console, file dialog filter.
 
@@ -131,6 +131,8 @@ Window size and position, log output without console, file dialog filter.
 - **Taskbar identity only for development version on windows** – Regression: the development version showed the Python logo in the taskbar.
 - **App ends without python clean up only while audio is open on mac** – Regression 0.7.33: on the Mac the app sometimes crashed on quitting (after waking up) – a CoreAudio
 - **Linux without gtk bindings starts qt directly** – pipx on Ubuntu: no `gi` → pywebview logged «GTK cannot be loaded» with a traceback twice before Qt.
+- **Dropped file gives full path of one media file** – Drag and drop: only one audio or video file is taken; pywebview adds its full path to the drop event.
+- **Only the dropped file can be imported once** – JavaScript can't pass its own path: import_dropped takes the file from the last drop, and only once.
 
 ### `test_audio.py` (11)
 

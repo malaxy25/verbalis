@@ -758,6 +758,9 @@
   .tour-check.bad { background: var(--red-soft); color: var(--red); }
   .tour-buttons { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
   .tour-buttons .link-button { margin-right: auto; }
+  body.dragging::after { content: "Datei hier ablegen, um sie zu importieren"; position: fixed; inset: 12px; z-index: 1000;
+    display: grid; place-items: center; border: 3px dashed var(--limmat); border-radius: 14px; pointer-events: none;
+    background: rgb(255 255 255 / 0.85); color: var(--ink); font-size: 20px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -3041,10 +3044,35 @@ async function importFile() {
   try {
     const name = await call("import_file", true);
     if (!name) return;                                   // dialog cancelled
-    $("chk-consent").checked = false;                    // consent applies to one recording only
-    $("chk-consent").dispatchEvent(new Event("change"));
-    showImport({ importing: { name, progress: 0 } });
+    importStarted(name);
   } catch (e) { showMessage(e.message); }
+}
+
+function importStarted(name) {
+  $("chk-consent").checked = false;                      // consent applies to one recording only
+  $("chk-consent").dispatchEvent(new Event("change"));
+  showImport({ importing: { name, progress: 0 } });
+}
+
+/** A file was dropped onto the window: app.py calls this after pywebview's drop event (error = German text). */
+async function fileDropped(name, error) {
+  document.body.classList.remove("dragging");
+  if (error) { showMessage(error); return; }
+  if (!$("chk-consent").checked) {
+    showMessage(`«${name}» importieren: bitte zuerst bestätigen, dass alle Teilnehmenden der Aufnahme zugestimmt haben – dann die Datei nochmals ins Fenster ziehen.`);
+    return;
+  }
+  try {
+    importStarted(await call("import_dropped", true));
+  } catch (e) { showMessage(e.message); }
+}
+
+/** Frame «Datei hier ablegen» while a file is dragged over the window. */
+function watchDragging() {
+  const hasFiles = e => Array.from(e.dataTransfer?.types || []).includes("Files");
+  document.addEventListener("dragenter", e => { if (hasFiles(e)) document.body.classList.add("dragging"); });
+  document.addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("dragging"); });
+  document.addEventListener("drop", () => document.body.classList.remove("dragging"));
 }
 
 /** Progress below the button; true once when an import has finished – its recording is then selected. */
@@ -4926,6 +4954,7 @@ async function init() {
   }
   $("btn-reload-devices").addEventListener("click", reloadDevices);
   $("btn-import").addEventListener("click", importFile);
+  watchDragging();
   window.addEventListener("focus", refreshDevicesOnFocus);
   $("sel-screen").addEventListener("change", () => { state.screenNoneByHand = $("sel-screen").value === ""; });
   for (const sel of Object.keys(SWITCH)) $(sel).addEventListener("change", switchDuringRecording);

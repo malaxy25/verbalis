@@ -188,5 +188,6 @@ window.pywebview = { api: {
     { time: "2026-10-08 11:00:00", level: "INFO", source: "verbalis", message: "Verbalis 0.7.1 starting", details: "" },
   ].filter((e) => !errorsOnly || e.level !== "INFO")),
   import_file: () => { window.__importing = { name: "Schulung-20261019_130314-Besprechungsaufzeichnung.mp4", progress: 0.4 }; return ok(window.__importing.name); },
+  import_dropped: () => { window.__importing = { name: "Schulung-20261019_130314-Besprechungsaufzeichnung.mp4", progress: 0.4 }; return ok(window.__importing.name); },
   export_logs: () => ok({ path: "C:\\Users\\AndreaFrehner\\Downloads\\verbalis-log-2026-10-08_1102.zip" }),
 }};

@@ -89,3 +89,37 @@ def test_linux_without_gtk_bindings_starts_qt_directly():
     assert window_library("linux", has_gtk=False) == "qt"
     assert window_library("linux", has_gtk=True) is None
     assert window_library("win32") is None and window_library("darwin") is None
+
+
+def test_dropped_file_gives_full_path_of_one_media_file():
+    """Drag and drop: only one audio or video file is taken; pywebview adds its full path to the drop event."""
+    import pytest
+
+    from verbalis.app import dropped_media
+
+    video = {"name": "Meeting.MP4", "pywebviewFullPath": "C:/Users/a/Downloads/Meeting.MP4"}
+    assert dropped_media([video]) == "C:/Users/a/Downloads/Meeting.MP4"
+    with pytest.raises(RuntimeError, match="nur eine Datei"):
+        dropped_media([video, {"name": "b.wav", "pywebviewFullPath": "C:/b.wav"}])
+    with pytest.raises(RuntimeError, match="keine Audio- oder Videodatei"):
+        dropped_media([{"name": "notes.docx", "pywebviewFullPath": "C:/notes.docx"}])
+    with pytest.raises(RuntimeError, match="lässt sich nicht lesen"):
+        dropped_media([{"name": "Meeting.mp4"}])           # dragged from a browser: no path
+
+
+def test_only_the_dropped_file_can_be_imported_once():
+    """JavaScript can't pass its own path: import_dropped takes the file from the last drop, and only once."""
+    from verbalis.app import Api
+
+    imported = []
+    shown = []
+    service = SimpleNamespace(import_file=lambda path, consent: imported.append((path, consent)))
+    api = Api(service)
+    api._window = SimpleNamespace(evaluate_js=shown.append)
+    api._on_drop({"dataTransfer": {"files": [{"name": "a.m4a", "pywebviewFullPath": "C:/a.m4a"}]}})
+    assert shown == ['fileDropped("a.m4a", "")']
+    assert api.import_dropped(True) == {"ok": True, "data": "a.m4a"}
+    assert imported == [("C:/a.m4a", True)]
+    assert api.import_dropped(True)["ok"] is False                       # nothing dropped any more
+    api._on_drop({"dataTransfer": {"files": [{"name": "x.txt", "pywebviewFullPath": "C:/x.txt"}]}})
+    assert shown[-1].startswith('fileDropped("", "') and api._dropped is None

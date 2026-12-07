@@ -11,7 +11,8 @@ Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/
 - **Snapshots in a real Teams call:** done – Andrea 5 Dec 2026: the pictures work well.
 - **CI (28 Nov):** release runs are queued (`concurrency: release`).
 - **Next step:** open – still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
-  Import: maybe drag & drop onto the window. Dependabot PR #5 (upload-artifact 7, download-artifact 8) is open.
+  Import: drag & drop onto the window built locally 7 Dec (not released; Andrea tests on Windows, then Mac).
+  AI notes step 0: `tools/ai_notes/` (plan, prompt, rating sheet, runner for Ollama) – waits for Andrea (downloads, meetings).
 - **Code signing:** SignPath Foundation declined (27 Nov, too little public visibility); Apple on hold (CHF 109).
   See the «Code signing» item below.
 - **Open questions for Andrea:** code signing – reapply later, paid SignPath or something else?
