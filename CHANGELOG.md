@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.52 – 2026-12-07
+- **Import by drag and drop:** drop an audio or video file onto the window to import it (same as «Datei
+  importieren …»; consent is asked as usual). Only one media file at a time.
+- **Dependencies:** GitHub Actions upload-artifact and download-artifact 7.
+
 ## 0.7.51 – 2026-12-02
 - **Import an audio or video file** (e.g. a Teams meeting recording): «Datei importieren …» in the recording
   view, or `verbalis import <file>` on the command line. The sound becomes the «others» track; from a video,

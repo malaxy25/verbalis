@@ -4,14 +4,15 @@ Open items, roughly in priority order. Done items move to `CHANGELOG.md`.
 Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/deploy ·
 **[privacy]** data protection · **[tocco]** needed before use at tocco
 
-## Current state (5 Dec 2026)
+## Current state (7 Dec 2026)
 
+- **0.7.52 (7 Dec)** – import by drag and drop onto the window (tested on Windows; Mac still to test).
 - **0.7.51 released (2 Dec)** – import an audio/video file («Datei importieren …» or `verbalis import <file>`),
   audio retention of imports counts from the import, dependency updates (#9: sherpa-onnx 2.0, ctranslate2 4.9, …).
 - **Snapshots in a real Teams call:** done – Andrea 5 Dec 2026: the pictures work well.
 - **CI (28 Nov):** release runs are queued (`concurrency: release`).
 - **Next step:** open – still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
-  Import: drag & drop onto the window built locally 7 Dec (not released; Andrea tests on Windows, then Mac).
+  Import: drag & drop – test on the Mac.
   AI notes step 0 done 7 Dec: failed (see «Later – AI meeting notes»), nothing to build.
 - **Code signing:** SignPath Foundation declined (27 Nov, too little public visibility); Apple on hold (CHF 109).
   See the «Code signing» item below.
