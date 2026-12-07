@@ -227,6 +227,14 @@ jobs:
             -o tools/macos/build/verbalis-audiotap tools/macos/audiotap.swift
           tools/macos/build/verbalis-audiotap --version
 
+      # «1b · Mac tests» doesn't block the release (often no runner), so the tests run here before bundling:
+      # failing tests → no Mac files, Windows is released anyway (continue-on-error above).
+      - name: Tests on the Mac
+        run: |
+          set -euo pipefail
+          pip install pytest
+          pytest -q
+
       - name: Address for «Problem melden» (from secrets)
         env:
           VERBALIS_FEEDBACK_URL: ${{ secrets.VERBALIS_FEEDBACK_URL }}

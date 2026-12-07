@@ -1,0 +1,31 @@
+name: 1b · Mac tests
+# Tests on the Mac (Apple Silicon), separate from «1 · Tests»: GitHub often has no macOS runner (job «not acquired
+# by Runner» after 15 min, Dec 2026). The release only waits for «1 · Tests»; its Mac build runs the tests itself
+# before bundling, so a Mac with failing tests is never published. «Retry Mac tests» restarts a run that got no runner.
+run-name: >-
+  Mac tests: ${{ github.event_name == 'pull_request' && format('PR #{0} {1}', github.event.number, github.event.pull_request.title)
+  || github.event.head_commit.message }}
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: macos-latest      # Apple Silicon (arm64)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Compile the macOS system audio helper (Swift)
+        run: |
+          mkdir -p tools/macos/build
+          swiftc -O -swift-version 5 -target arm64-apple-macos14.2 \
+            -o tools/macos/build/verbalis-audiotap tools/macos/audiotap.swift
+          tools/macos/build/verbalis-audiotap --version
+      - run: pip install -e ".[dev]" pyflakes
+      - run: pyflakes src tests tools
+      - run: pytest -q

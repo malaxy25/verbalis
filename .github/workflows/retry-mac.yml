@@ -1,0 +1,32 @@
+name: Retry Mac tests
+# Restarts «1b · Mac tests» when its job never got a macOS runner (no step ran), up to 3 more attempts,
+# 5 minutes apart. Real test failures (steps ran) are not retried.
+on:
+  workflow_run:
+    workflows: ["1b · Mac tests"]   # must match the name in tests-mac.yml exactly
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retry if no runner was found
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT/jobs" \
+            --jq '[.jobs[] | select(.conclusion == "failure") | .steps | length] | add // 0')
+          if [ "$started" -gt 0 ]; then
+            echo "Tests ran and failed – no retry."
+            exit 0
+          fi
+          echo "No macOS runner in attempt $ATTEMPT – retrying in 5 minutes."
+          sleep 300
+          gh run rerun "$RUN" --failed --repo "$GITHUB_REPOSITORY"

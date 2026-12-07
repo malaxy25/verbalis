@@ -17,9 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.13", "3.14"]
-        include:
-          - os: macos-latest      # Mac version
-            python: "3.12"
+    # The Mac runs in «1b · Mac tests»: GitHub often has no macOS runner, and the release must not wait for it.
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -27,13 +25,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - name: Compile the macOS system audio helper (Swift)
-        if: runner.os == 'macOS'
-        run: |
-          mkdir -p tools/macos/build
-          swiftc -O -swift-version 5 -target arm64-apple-macos14.2 \
-            -o tools/macos/build/verbalis-audiotap tools/macos/audiotap.swift
-          tools/macos/build/verbalis-audiotap --version
       - run: pip install -e ".[dev]" pyflakes
       - run: pyflakes src tests tools
       - run: pytest -q

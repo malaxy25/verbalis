@@ -95,10 +95,12 @@ about changes made on GitHub in the meantime (e.g. merged Dependabot PRs).
 1. Raise the version in `pyproject.toml` and `src/verbalis/__init__.py` and add a section
    `## X.Y.Z – date` at the top of `CHANGELOG.md`.
 2. `pytest -q`, commit, **push** – no tag.
-3. GitHub runs **1 · Tests**. Only if all jobs are green, **2 · Build & Release**
+3. GitHub runs **1 · Tests** (Windows, Linux) and **1b · Mac tests**. Only if **1 · Tests** is green,
+   **2 · Build & Release**
    starts by itself: it sees that `vX.Y.Z` doesn't exist yet, builds exactly the tested commit
    (`Verbalis-X.Y.Z-setup.exe`, `Verbalis-X.Y.Z-macos-arm64.dmg` and `.zip`), self-tests both,
-   creates the tag `vX.Y.Z` and publishes the release with the changelog section.
+   creates the tag `vX.Y.Z` and publishes the release with the changelog section. The Mac build runs the tests
+   first; if they fail or no macOS runner is found, the release comes without Mac files (Windows anyway).
 4. Afterwards `git pull` fetches the new tag.
 
 - Pushes without a new version (docs, fixes collected for later) release nothing.

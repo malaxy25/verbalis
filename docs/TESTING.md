@@ -19,7 +19,8 @@ seconds on Windows, Linux and macOS.
 
 | Where | What |
 |---|---|
-| **1 · Tests**, job *tests* | every push and pull request: Windows + Ubuntu (Python 3.11, 3.13, 3.14), macOS (3.12); lint (pyflakes), all tests, catalogue check – with the newest compatible library versions |
+| **1 · Tests**, job *tests* | every push and pull request: Windows + Ubuntu (Python 3.11, 3.13, 3.14); lint (pyflakes), all tests, catalogue check – with the newest compatible library versions |
+| **1b · Mac tests** | every push and pull request: macOS (3.12), lint and all tests; not a condition for the release (GitHub often has no macOS runner – «Retry Mac tests» restarts it up to 3 times). The release's Mac build runs the tests itself before bundling |
 | **1 · Tests**, job *build versions* | same tests with exactly the pinned versions of the installer (`packaging/requirements-build.txt`); catches Dependabot pins that don't fit together |
 | **2 · Build & Release** | starts only after the Tests workflow is green for a push to main with a new version; then `verbalis-cli selftest` inside the bundled app on Windows and macOS: audio compression, silence filter (VAD), model runtime, UI files, window and audio libraries, spelling library, changelog, speaker diarization with the real models after the silence filter (both ONNX runtimes in one process) |
 | **3 · / 4 · Monthly check** | not tests, but watch external data: LibreOffice dictionary and the Flix original |
