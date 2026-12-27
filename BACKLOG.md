@@ -4,14 +4,16 @@ Open items, roughly in priority order. Done items move to `CHANGELOG.md`.
 Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/deploy ·
 **[privacy]** data protection · **[tocco]** needed before use at tocco
 
-## Current state (7 Dec 2026)
+## Current state (27 Dec 2026)
 
 - **0.7.52 (7 Dec)** – import by drag and drop onto the window (tested on Windows; Mac still to test).
 - **0.7.51 released (2 Dec)** – import an audio/video file («Datei importieren …» or `verbalis import <file>`),
   audio retention of imports counts from the import, dependency updates (#9: sherpa-onnx 2.0, ctranslate2 4.9, …).
 - **Snapshots in a real Teams call:** done – Andrea 5 Dec 2026: the pictures work well.
 - **CI (28 Nov):** release runs are queued (`concurrency: release`).
-- **Next step:** open – still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
+- **Next step:** measure `WenjaDebug` against gcoli with a reference (see «Transcript quality»). Needs a new recording of
+  `testdata/read_aloud_zurich.md` from Andrea; none exists on the PC. Issue #10 stays open until then.
+- **Also open:** still open from 0.7.46: Mac: rail/Cmd+B, snapshots, `caffeinate`, «heraustrennen».
   Import: drag & drop – test on the Mac.
   AI notes step 0 done 7 Dec: failed (see «Later – AI meeting notes»), nothing to build.
 - **Code signing:** SignPath Foundation declined (27 Nov, too little public visibility); Apple on hold (CHF 109).
@@ -29,10 +31,13 @@ Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/
 Not measured: `gcoli/whisper-large-v3-swiss-german-mit` – turbo already needs ~1.1–1.2× real time on Andrea's PC,
 large-v3 would be several times slower. `Flurin17/cohere-transcribe-swiss-german` is non-commercial (cc-by-nc).
 
-**Candidates to measure (model cards read 27 Dec 2026, issue #10, nothing downloaded; left out of `known-models.txt` until measured):**
+**Candidates to measure (model cards read 27 Dec 2026, issue #10; left out of `known-models.txt` until measured):**
 1. `WenjaDebug/whisper-large-v3-schweizerdeutsch-ct2` (MIT, large-v3, int8, 1.55 GB) – works with `verbalis compare` as is.
    Publisher: 19.8 % errors on the dialect test set against 24.1 % for large-v3 (partly trained on other speakers of
    the same set, so probably optimistic). gcoli turbo reports 25.9 % against 26.3 % on its own split. Slower than turbo.
+   First look 27 Dec (2 min of a real conversation, CPU, one run, no reference, so no error rate): 0.82× real time
+   against 0.39× for gcoli turbo. Text mostly the same; gcoli kept short dialect sentences better and more complete,
+   WenjaDebug had fewer made-up words but shortened and changed short sentences. Tendency: keep gcoli.
 2. `Thuul/swiss-parakeet-ultra` (CC BY 4.0, sherpa-onnx int8, 633 MB) – small and probably fast, only tested on parliament
    speech; needs a sherpa-onnx backend in `compare`.
 3. `syncrea/swiss-german-transcribe` (Apache 2.0, 450M, GGUF 283 MB) – 22.6 % on the whole dialect test set, read sentences
