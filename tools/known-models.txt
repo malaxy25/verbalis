@@ -2,6 +2,9 @@
 # One Hugging Face repo per line; a note after # is fine. Seeded 20 Oct 2026 with everything found then.
 # Not measured (20 Oct 2026, Andrea): gcoli/whisper-large-v3-swiss-german-mit (MIT, large-v3) – turbo already
 # needs about 1.1-1.2x real time on Andrea's PC, large-v3 would be several times slower.
+# Licence and model card checked 27 Dec 2026: the lines with a note.
+Adit2K/parakeet-tdt-0.6b-v3-swiss-german-gguf  # non-commercial licence, out for tocco
+ArchTianui/whisper-large-v3-turbo-swiss-german-transcriber  # based on our default, no downloads
 BabaStardust/whisper-large-v3-turbo-swiss-german-MLX
 Benjam1nP/whisper-large-v3-turbo-swiss-german-ct2-int8
 Cenix102/whisper-large-v3-turbo-swiss-german-ggml
@@ -10,15 +13,23 @@ Flix-AI/flix-swissgerman-full
 Flix-AI/flix-swissgerman-lora
 Flix-AI/swissgerman-whisper-paper
 Flurin17/cohere-transcribe-swiss-german
+Flurin17/cohere-transcribe-swiss-german-gguf  # non-commercial licence, out for tocco
+Flurin17/nemotron-3.5-transcribe-swiss-german  # non-commercial licence, out for tocco
+Flurin17/nemotron-3.5-transcribe-swiss-german-nvfp4  # non-commercial licence, out for tocco
+Flurin17/parakeet-tdt-0.6b-v3-swiss-german  # non-commercial licence, out for tocco
+Flurin17/parakeet-tdt-0.6b-v3-swiss-german-gguf  # non-commercial licence, out for tocco
 Flurin17/whisper-large-v3-peft-swiss-german
 Flurin17/whisper-large-v3-turbo-swiss-german
 Goranmk20/STT4SG-350
+Momolio/whisper-large-v3-turbo-swissgerman-ggml  # ggml only, 40 test clips, parliament speech
 OSTswiss/whisper-large-v3-turbo-swiss-german-ct2
 PhilippeFuhrioso/whisper-large-v2-swiss-german-spc
 PhilippeFuhrioso/whisper-large-v3-swiss-german-spc
+TimoTM/gseit-swissgerman-ggml  # conversion of Flix
 antoniobrica/whisper-large-v3-turbo-swiss-german-finetuned
 antoniobrica/whisper-large-v3-turbo-swiss-german-finetuned-v3
 apexAI-Switzerland/whisper-large-v3-swissgerman
+corealis/whisper-large-v3-swiss-german-mit-ggml-q8_0  # conversion of gcoli large-v3
 espnet/xeus
 fabst/openai-whisper-tiny-swiss-german
 gariwat/swiss-german-whisper-ggml
@@ -27,10 +38,14 @@ gcoli/whisper-large-v3-swiss-german-gguf-f16
 gcoli/whisper-large-v3-swiss-german-gguf-q4_0
 gcoli/whisper-large-v3-swiss-german-gguf-q8_0
 gcoli/whisper-large-v3-swiss-german-mit
+gcoli/whisper-large-v3-swiss-german-mit-coreml  # conversion of gcoli large-v3
+gcoli/whisper-large-v3-swiss-german-mit-mlx-q8  # conversion of gcoli large-v3
 gcoli/whisper-large-v3-swiss-german-mlx-fp16
 gcoli/whisper-large-v3-swiss-german-mlx-q4
 gcoli/whisper-large-v3-swiss-german-mlx-q8
 gcoli/whisper-large-v3-turbo-swiss-german-mit
+gcoli/whisper-large-v3-turbo-swiss-german-mit-coreml  # conversion of our default
+gereon21/parakeet-tdt-0.6b-v3-swiss-german-coreml  # non-commercial licence, out for tocco
 jayr23/whisper-large-v3-turbo-swiss-german-ct2
 malaxy/flix-swissgerman-ct2
 malaxy/whisper-large-v3-turbo-swiss-german-ct2
@@ -47,4 +62,7 @@ scasutt/wav2vec2-large-xlsr-52_Swiss_German
 scasutt/wav2vec2-large-xlsr-53-swiss-german_toy_train_data_augment_0.1
 spert/flix-swissgerman-whisperkit
 ss0ffii/whisper-small-german-swiss
+tobiasos/whisper-large-v3-swiss-german-gguf  # conversion of gcoli large-v3
+tobiasos/whisper-large-v3-turbo-swiss-german-gguf  # conversion of our default
+unveroleone/flix-swissgerman-full-gguf  # conversion of Flix
 yannikschrade/whisper-large-v3-turbo-swiss-german-onnx

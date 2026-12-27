@@ -28,6 +28,16 @@ Tags: **[quality]** transcript quality · **[ux]** usability · **[ops]** build/
 
 Not measured: `gcoli/whisper-large-v3-swiss-german-mit` – turbo already needs ~1.1–1.2× real time on Andrea's PC,
 large-v3 would be several times slower. `Flurin17/cohere-transcribe-swiss-german` is non-commercial (cc-by-nc).
+
+**Candidates to measure (model cards read 27 Dec 2026, issue #10, nothing downloaded; left out of `known-models.txt` until measured):**
+1. `WenjaDebug/whisper-large-v3-schweizerdeutsch-ct2` (MIT, large-v3, int8, 1.55 GB) – works with `verbalis compare` as is.
+   Publisher: 19.8 % errors on the dialect test set against 24.1 % for large-v3 (partly trained on other speakers of
+   the same set, so probably optimistic). gcoli turbo reports 25.9 % against 26.3 % on its own split. Slower than turbo.
+2. `Thuul/swiss-parakeet-ultra` (CC BY 4.0, sherpa-onnx int8, 633 MB) – small and probably fast, only tested on parliament
+   speech; needs a sherpa-onnx backend in `compare`.
+3. `syncrea/swiss-german-transcribe` (Apache 2.0, 450M, GGUF 283 MB) – 22.6 % on the whole dialect test set, read sentences
+   only; needs llama.cpp.
+
 Per-turn speaker re-assignment was tried and dropped (0.7.27, not better). Idea for later: «klingt ähnlich wie …»
 hints when merging by hand.
 
